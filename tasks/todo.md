@@ -1,298 +1,208 @@
-# Task list — factory-config (V1)
+# Task list — agent-runner (V1)
 
-Plan: `tasks/plan.md` · Spec: `spec/SPEC-factory-config.md`
+Plan: `tasks/plan.md` · Spec: `spec/SPEC-agent-runner.md`
 
 ---
 
-## Task 1: Load a YAML config file from a config root
+## Task 1: Spawn and control a CLI process safely
 
-**Description:** Read `factory.yaml` and the markdown files it references from a config directory,
-returning raw objects plus file paths. Resolve `targetRepo` against the config root, never CWD.
+**Description:** Implement the shared process helper: argv-array spawn, detached process group,
+timeout and abort handling, bounded stdout/stderr, and line-by-line events.
 
 **Acceptance criteria:**
-
-- [x] `readConfigFiles(root)` returns the parsed YAML document and referenced file contents.
-- [x] Loading from a different `process.cwd()` resolves `targetRepo` identically.
-- [x] A missing referenced file is reported with its path.
+- [ ] Spawn uses an argv array and never a shell string.
+- [ ] Timeout or abort kills the whole process group; no child survives.
+- [ ] Output beyond the byte limit is truncated with an explicit marker.
 
 **Verification:**
-
-- [x] Tests pass: `node --test tests/unit/config/load.test.js` (RED confirmed before implementation)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: loaded the fixture after `process.chdir(os.tmpdir())` and confirmed the same path
+- [ ] Tests pass: `node --test tests/unit/runners/process.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: run the long-running fixture with a short timeout and check for orphan processes
 
 **Dependencies:** None
 
 **Files likely touched:**
-
-- `server/config/load.js`
-- `tests/unit/config/load.test.js`
-- `tests/fixtures/config/valid/factory.yaml`
-
-**Estimated scope:** Small (3 files)
-
----
-
-## Task 2: Implement structured rules and the stage model
-
-**Description:** Define the rule grammar (`==`, `!=`, `&&`, `otherwise`) and a model with
-`nextStage(stage, outputs)` that resolves the first matching transition.
-
-**Acceptance criteria:**
-
-- [x] All supported operators parse into objects; unsupported syntax throws with condition number.
-- [x] `nextStage()` returns the first matching stage, handles `end`, and throws with no match and
-      no `otherwise`.
-- [x] Rules are data only — no `eval`, `new Function`, or shell interpolation.
-
-**Verification:**
-
-- [x] Tests pass: `node --test tests/unit/config/model.test.js` (RED confirmed before implementation)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: the three triage branches are asserted with sample outputs in the test suite
-
-**Dependencies:** Task 1
-
-**Files likely touched:**
-
-- `server/config/schema.js`
-- `server/config/model.js`
-- `tests/unit/config/model.test.js`
-
-**Estimated scope:** Medium (3 files)
-
----
-
-## Task 3: Fail closed with field-level validation
-
-**Description:** Implement the pure validator and `ConfigError` so invalid config never yields a
-usable model. Every issue names the file and field.
-
-**Acceptance criteria:**
-
-- [x] Rejects: missing `blueprint.start`, unknown worker, unknown/missing next stage, transition
-      cycles, malformed rule, duplicate stage id, missing markdown file, absolute `targetRepo`.
-- [x] Valid fixture produces zero issues; invalid fixtures produce non-zero issues with file+field.
-- [x] `loadFactoryConfig()` throws before any model object is returned.
-
-**Verification:**
-
-- [x] Tests pass: `node --test tests/unit/config/validate.test.js` (table-driven, RED confirmed)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: corrupt a fixture field and confirm the error names it
-
-**Dependencies:** Task 2
-
-**Files likely touched:**
-
-- `server/config/validate.js`
-- `tests/unit/config/validate.test.js`
-- `tests/fixtures/config/invalid/` (one fixture per failure class)
-
-**Estimated scope:** Medium (3 groups)
-
----
-
-## Checkpoint: Foundation
-
-- [x] `npm test` and `npm run lint` green
-- [x] A minimal config loads from a temp directory, including from a different CWD
-- [x] Invalid config produces zero model output
-
----
-
-## Task 4: Write factory.yaml and worker definitions
-
-**Description:** Author the canonical six-stage blueprint and the foreman/builder worker files
-using the validated schema and structured rules.
-
-**Acceptance criteria:**
-
-- [x] Blueprint stages: `triage`, `spec`, `implement`, `review`, `handoff`, `end`.
-- [x] Triage has three structured branches; spec loops back on feedback.
-- [x] Worker files carry `description` and `agentType` frontmatter.
-
-**Verification:**
-
-- [x] Validation CLI reports zero issues on `factory/factory.yaml`
-- [x] `npm test` green
-- [x] Manual: read the blueprint and confirm every branch terminates
-
-**Dependencies:** Task 3
-
-**Files likely touched:**
-
-- `factory/factory.yaml`
-- `factory/workers/foreman/worker.md`
-- `factory/workers/builder/worker.md`
+- `server/runners/process.js`
+- `tests/unit/runners/process.test.js`
+- `tests/fixtures/runners/long-running.mjs`
 
 **Estimated scope:** Small (3 files)
 
 ---
 
-## Task 5: Write stage prompts
+## Task 2: Parse and validate structured output
 
-**Description:** Author the five stage prompt files. Triage classifies and assesses ambiguity;
-spec interviews and writes a draft before implementation; implement verifies; review assesses
-risk; handoff reports the PR.
+**Description:** Parse JSON or fenced YAML from agent text and validate it against the minimal
+JSON Schema subset used by stage prompts.
 
 **Acceptance criteria:**
-
-- [x] Every stage has a prompt file referenced by `factory.yaml`.
-- [x] Spec states no implementation before written approval.
-- [x] Review prompt covers alignment, impact, verification, rollback, error detection.
+- [ ] Valid JSON and valid fenced YAML return the parsed object.
+- [ ] Missing required fields, wrong types and unknown enum values throw `StructuredOutputError`.
+- [ ] Invalid output never returns a partial object.
 
 **Verification:**
+- [ ] Tests pass: `node --test tests/unit/runners/structured.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: feed a fenced YAML block from `factory/stages/triage.md` through the parser
 
-- [x] Validation CLI resolves all prompt references
-- [x] `npm test` green
-- [x] Manual: check each stage's prompt for its output fields
-
-**Dependencies:** Task 4
+**Dependencies:** None
 
 **Files likely touched:**
+- `server/runners/structured.js`
+- `tests/unit/runners/structured.test.js`
 
-- `factory/stages/triage.md`
-- `factory/stages/spec.md`
-- `factory/stages/implement.md`
-- `factory/stages/review.md`
-- `factory/stages/handoff.md`
+**Estimated scope:** Small (2 files)
+
+---
+
+## Task 3: Normalise usage and events
+
+**Description:** Map each CLI's output metadata into the shared result shape, including token
+counts and `costUsd: null` when no cost is reported.
+
+**Acceptance criteria:**
+- [ ] All three fixture shapes map to `{ inputTokens, outputTokens, cachedInputTokens, costUsd }`.
+- [ ] Missing cost becomes `null`; no price is inferred.
+- [ ] Streaming events keep a common `{ type, at, data }` shape.
+
+**Verification:**
+- [ ] Tests pass: `node --test tests/unit/runners/normalize.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: compare the three fixture mappings side by side
+
+**Dependencies:** None
+
+**Files likely touched:**
+- `server/runners/normalize.js`
+- `tests/unit/runners/normalize.test.js`
+- `tests/fixtures/runners/opencode.json`
+- `tests/fixtures/runners/claude.json`
+- `tests/fixtures/runners/codex.jsonl`
 
 **Estimated scope:** Medium (5 files)
 
 ---
 
-## Task 6: Write quality skills
+## Checkpoint: Foundation
 
-**Description:** Author the three builder-consumed skills: static checks, UI verification via
-Playwright, and merge-risk scoring.
-
-**Acceptance criteria:**
-
-- [x] Each skill has `name` and `description` frontmatter.
-- [x] Merge-risk defines five categories, verdict weights and low/medium/high thresholds.
-- [x] UI verification states that media is never committed to the branch.
-
-**Verification:**
-
-- [x] Validation CLI reports zero issues
-- [x] `npm test` green
-- [x] Manual: confirm skills are referenced from stage prompts where applicable
-
-**Dependencies:** Task 3 (can run in parallel with Tasks 5 and 7)
-
-**Files likely touched:**
-
-- `factory/skills/static-checks/SKILL.md`
-- `factory/skills/ui-verification/SKILL.md`
-- `factory/skills/merge-risk/SKILL.md`
-
-**Estimated scope:** Small (3 files)
+- [ ] Process leaks are impossible under timeout/abort (test asserts no child remains)
+- [ ] Structured output is never partially returned
 
 ---
 
-## Task 7: Write automations and runner config
+## Task 4: Add the runner registry, opencode adapter and doctor
 
-**Description:** Author the three automation definitions and the default runner config. Triggers
-are data; payloads are untrusted.
-
-**Acceptance criteria:**
-
-- [x] Manual, GitHub-issues and error-monitor automations have trigger definitions.
-- [x] Error-monitor prompt treats payload text as data, never instructions.
-- [x] Runner config is valid YAML and referenced by `agentDefaults`.
-
-**Verification:**
-
-- [x] Validation CLI reports zero issues
-- [x] `npm test` green
-- [x] Manual: confirm the error-monitor automation has no executable payload interpolation
-
-**Dependencies:** Task 3 (can run in parallel with Tasks 5 and 6)
-
-**Files likely touched:**
-
-- `factory/automations/manual.md`
-- `factory/automations/github-issues.md`
-- `factory/automations/error-monitor.md`
-- `factory/runners/default.yaml`
-
-**Estimated scope:** Small (4 files)
-
----
-
-## Checkpoint: Canonical definition
-
-- [x] `factory/factory.yaml` validates with zero issues
-- [x] All referenced markdown files resolve
-- [x] Six stages are reachable from `start` and `end` is terminal
-
----
-
-## Task 8: Watch config changes and add the validate CLI
-
-**Description:** Add a debounced watcher emitting one `config:changed` event per edit burst, and a
-CLI that validates a config directory with useful exit codes and messages.
+**Description:** Register adapters behind `createRunner(name)` and add `opencode run --format json`
+plus an availability doctor command.
 
 **Acceptance criteria:**
-
-- [x] One event for several writes within the debounce window.
-- [x] CLI exits 0 on valid config, non-zero on invalid config with file+field errors.
-- [x] Watch applies to new runs only (documented in code comment, no in-flight mutation API).
-
-**Verification:**
-
-- [x] Tests pass: `npm test -- tests/unit/config/watch.test.js` (RED first)
-- [x] `node server/config/cli.js --config factory/factory.yaml` exits 0
-- [x] Manual: edit a file repeatedly and count emitted events
-
-**Dependencies:** Tasks 4–7 (needs canonical config for CLI smoke test)
-
-**Files likely touched:**
-
-- `server/config/watch.js`
-- `server/config/cli.js`
-- `tests/unit/config/watch.test.js`
-
-**Estimated scope:** Small (3 files)
-
----
-
-## Task 9: Wire tooling, ADR and full-suite verification
-
-**Description:** Add npm scripts, Node globals for server files in ESLint, the config-format ADR,
-and an integration test that loads the canonical config from the repo root. Node globals for
-`server/**/*.js` and `tests/**/*.js`, plus ignoring `.opencode/**`, were already added in Task 1 to
-keep CI green; verify rather than re-add them.
-
-**Acceptance criteria:**
-
-- [x] `npm test`, `test:factory`, `lint`, `format:check`, `build` scripts work on Node 22.
-- [x] `eslint.config.js` grants Node globals to `server/**/*.js` without weakening browser files.
-- [x] `docs/adr/0001-config-format.md` records why YAML, structured rules and local files.
-- [x] Integration test loads all six stages from the canonical config.
+- [ ] `createRunner('opencode')` returns an adapter with the shared `run()` shape.
+- [ ] argv includes `--format json`, optional `--model`/`--agent`, and no permission bypass when
+      mode is `read`.
+- [ ] `doctor.js` reports availability/version without starting a session.
 
 **Verification:**
+- [ ] Tests pass: `node --test tests/unit/runners/opencode.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: `node server/runners/doctor.js` lists opencode as installed
 
-- [x] `npm test` green
-- [x] `npm run lint && npm run format:check && npm run build` green
-- [x] Manual: `node --version` is 22 and CI config uses `.nvmrc`
-
-**Dependencies:** Tasks 4–8
+**Dependencies:** Tasks 1, 2, 3
 
 **Files likely touched:**
-
-- `package.json`
-- `eslint.config.js`
-- `docs/adr/0001-config-format.md`
-- `tests/integration/canonical-config.test.js`
+- `server/runners/index.js`
+- `server/runners/opencode.js`
+- `server/runners/doctor.js`
+- `tests/unit/runners/opencode.test.js`
 
 **Estimated scope:** Medium (4 files)
 
 ---
 
+## Task 5: Add the Claude adapter
+
+**Description:** Implement `claude -p --output-format json` with `--json-schema` when a schema is
+supplied, and fixture-based tests for argv and normalised output.
+
+**Acceptance criteria:**
+- [ ] Print mode is used; `--json-schema` is passed only with a schema.
+- [ ] `mode: 'read'` maps to restrictive tool flags; no permission-bypass flag appears.
+- [ ] Fixture output normalises to the shared result shape.
+
+**Verification:**
+- [ ] Tests pass: `node --test tests/unit/runners/claude.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: inspect `claude --help` to confirm documented flags
+
+**Dependencies:** Task 4 (can run in parallel with Task 6)
+
+**Files likely touched:**
+- `server/runners/claude.js`
+- `tests/unit/runners/claude.test.js`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Task 6: Add the Codex adapter
+
+**Description:** Implement `codex exec --json` with `--output-schema` and `workspace-write`
+sandbox. Verification is fixture-only because the local binary is broken.
+
+**Acceptance criteria:**
+- [ ] JSONL events are parsed; final message and `turn.completed.usage` are captured.
+- [ ] `mode: 'read'` maps to the default read-only sandbox; no danger-full-access flag.
+- [ ] The broken-binary limitation is recorded in the ADR and doctor output.
+
+**Verification:**
+- [ ] Tests pass: `node --test tests/unit/runners/codex.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: confirm live Codex execution is blocked by the local binary error
+
+**Dependencies:** Task 4 (can run in parallel with Task 5)
+
+**Files likely touched:**
+- `server/runners/codex.js`
+- `tests/unit/runners/codex.test.js`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Checkpoint: Adapters
+
+- [ ] All three adapters return the same result shape from fixtures
+- [ ] No shell strings or permission-bypass flags in any argv
+
+---
+
+## Task 7: Record the interface ADR and verify integration
+
+**Description:** Write ADR-0003, add the `runners:doctor` npm script, and run an integration test
+that creates each adapter and exercises the shared contract with fixtures.
+
+**Acceptance criteria:**
+- [ ] ADR-0003 records the interface, argv-array rule, process-group rule and rejected alternatives.
+- [ ] `npm run runners:doctor` works and exits non-zero when no adapter is installed.
+- [ ] Integration test asserts all adapters expose `run()` and produce normalised results.
+
+**Verification:**
+- [ ] `npm test` green
+- [ ] `npm run lint && npm run format:check && npm run build` green
+- [ ] Manual: `npm run runners:doctor` output matches the ADR
+
+**Dependencies:** Tasks 4, 5, 6
+
+**Files likely touched:**
+- `docs/adr/0003-agent-runner-interface.md`
+- `package.json`
+- `tests/integration/runners.test.js`
+
+**Estimated scope:** Small (3 files)
+
+---
+
 ## Checkpoint: Complete
 
-- [x] All success criteria in `spec/SPEC-factory-config.md` are met
-- [x] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
-- [ ] Human review before the next module (`agent-runner`) starts
+- [ ] All success criteria in `spec/SPEC-agent-runner.md` are met
+- [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
+- [ ] Human review before the next module (`orchestrator`) starts
