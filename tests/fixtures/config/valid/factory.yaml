@@ -1,0 +1,14 @@
+schemaVersion: v1
+name: Fixture Factory
+targetRepo: ../scratch-repo
+agentDefaults:
+  runner: opencode
+  model: test-model
+blueprint:
+  worker: foreman
+  start: handoff
+  stages:
+    handoff:
+      worker: foreman
+      prompt: stages/handoff.md
+      to: end

@@ -10,14 +10,14 @@ Plan: `tasks/plan.md` · Spec: `spec/SPEC-factory-config.md`
 returning raw objects plus file paths. Resolve `targetRepo` against the config root, never CWD.
 
 **Acceptance criteria:**
-- [ ] `readConfigFiles(root)` returns the parsed YAML document and referenced file contents.
-- [ ] Loading from a different `process.cwd()` resolves `targetRepo` identically.
-- [ ] A missing referenced file is reported with its path.
+- [x] `readConfigFiles(root)` returns the parsed YAML document and referenced file contents.
+- [x] Loading from a different `process.cwd()` resolves `targetRepo` identically.
+- [x] A missing referenced file is reported with its path.
 
 **Verification:**
-- [ ] Tests pass: `npm test -- tests/unit/config/load.test.js` (write the failing test first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: load the fixture from `/tmp` and confirm the same resolved path
+- [x] Tests pass: `node --test tests/unit/config/load.test.js` (RED confirmed before implementation)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: loaded the fixture after `process.chdir(os.tmpdir())` and confirmed the same path
 
 **Dependencies:** None
 
@@ -237,7 +237,9 @@ CLI that validates a config directory with useful exit codes and messages.
 ## Task 9: Wire tooling, ADR and full-suite verification
 
 **Description:** Add npm scripts, Node globals for server files in ESLint, the config-format ADR,
-and an integration test that loads the canonical config from the repo root.
+and an integration test that loads the canonical config from the repo root. Node globals for
+`server/**/*.js` and `tests/**/*.js`, plus ignoring `.opencode/**`, were already added in Task 1 to
+keep CI green; verify rather than re-add them.
 
 **Acceptance criteria:**
 - [ ] `npm test`, `test:factory`, `lint`, `format:check`, `build` scripts work on Node 22.
