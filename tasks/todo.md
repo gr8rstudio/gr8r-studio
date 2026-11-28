@@ -63,15 +63,15 @@ returning raw objects plus file paths. Resolve `targetRepo` against the config r
 usable model. Every issue names the file and field.
 
 **Acceptance criteria:**
-- [ ] Rejects: missing `blueprint.start`, unknown worker, unknown/missing next stage, transition
+- [x] Rejects: missing `blueprint.start`, unknown worker, unknown/missing next stage, transition
       cycles, malformed rule, duplicate stage id, missing markdown file, absolute `targetRepo`.
-- [ ] Valid fixture produces zero issues; invalid fixtures produce non-zero issues with file+field.
-- [ ] `loadFactoryConfig()` throws before any model object is returned.
+- [x] Valid fixture produces zero issues; invalid fixtures produce non-zero issues with file+field.
+- [x] `loadFactoryConfig()` throws before any model object is returned.
 
 **Verification:**
-- [ ] Tests pass: `npm test -- tests/unit/config/validate.test.js` (table-driven, RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: corrupt a fixture field and confirm the error names it
+- [x] Tests pass: `node --test tests/unit/config/validate.test.js` (table-driven, RED confirmed)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: corrupt a fixture field and confirm the error names it
 
 **Dependencies:** Task 2
 
