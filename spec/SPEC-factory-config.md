@@ -23,7 +23,7 @@ are picked up without restarting the server.
 ```yaml
 schemaVersion: v1
 name: Gr8r Factory
-targetRepo: ../scratch-repo        # local path for V1; URL support deferred
+targetRepo: ../scratch-repo # local path for V1; URL support deferred
 defaultBranch: main
 agentDefaults:
   runner: opencode
@@ -38,7 +38,7 @@ blueprint:
       inputs: [request]
       outputs: [goal, issue, complexity, specNeeded]
       to:
-        - stage: spec       # structured rule, evaluated in code
+        - stage: spec # structured rule, evaluated in code
           when: specNeeded == true
         - stage: implement
           when: goal == change && specNeeded == false

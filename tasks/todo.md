@@ -10,11 +10,13 @@ Plan: `tasks/plan.md` · Spec: `spec/SPEC-factory-config.md`
 returning raw objects plus file paths. Resolve `targetRepo` against the config root, never CWD.
 
 **Acceptance criteria:**
+
 - [x] `readConfigFiles(root)` returns the parsed YAML document and referenced file contents.
 - [x] Loading from a different `process.cwd()` resolves `targetRepo` identically.
 - [x] A missing referenced file is reported with its path.
 
 **Verification:**
+
 - [x] Tests pass: `node --test tests/unit/config/load.test.js` (RED confirmed before implementation)
 - [x] Build succeeds: `npm run build`
 - [x] Manual: loaded the fixture after `process.chdir(os.tmpdir())` and confirmed the same path
@@ -22,6 +24,7 @@ returning raw objects plus file paths. Resolve `targetRepo` against the config r
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `server/config/load.js`
 - `tests/unit/config/load.test.js`
 - `tests/fixtures/config/valid/factory.yaml`
@@ -36,12 +39,14 @@ returning raw objects plus file paths. Resolve `targetRepo` against the config r
 `nextStage(stage, outputs)` that resolves the first matching transition.
 
 **Acceptance criteria:**
+
 - [x] All supported operators parse into objects; unsupported syntax throws with condition number.
 - [x] `nextStage()` returns the first matching stage, handles `end`, and throws with no match and
       no `otherwise`.
 - [x] Rules are data only — no `eval`, `new Function`, or shell interpolation.
 
 **Verification:**
+
 - [x] Tests pass: `node --test tests/unit/config/model.test.js` (RED confirmed before implementation)
 - [x] Build succeeds: `npm run build`
 - [x] Manual: the three triage branches are asserted with sample outputs in the test suite
@@ -49,6 +54,7 @@ returning raw objects plus file paths. Resolve `targetRepo` against the config r
 **Dependencies:** Task 1
 
 **Files likely touched:**
+
 - `server/config/schema.js`
 - `server/config/model.js`
 - `tests/unit/config/model.test.js`
@@ -63,12 +69,14 @@ returning raw objects plus file paths. Resolve `targetRepo` against the config r
 usable model. Every issue names the file and field.
 
 **Acceptance criteria:**
+
 - [x] Rejects: missing `blueprint.start`, unknown worker, unknown/missing next stage, transition
       cycles, malformed rule, duplicate stage id, missing markdown file, absolute `targetRepo`.
 - [x] Valid fixture produces zero issues; invalid fixtures produce non-zero issues with file+field.
 - [x] `loadFactoryConfig()` throws before any model object is returned.
 
 **Verification:**
+
 - [x] Tests pass: `node --test tests/unit/config/validate.test.js` (table-driven, RED confirmed)
 - [x] Build succeeds: `npm run build`
 - [x] Manual: corrupt a fixture field and confirm the error names it
@@ -76,6 +84,7 @@ usable model. Every issue names the file and field.
 **Dependencies:** Task 2
 
 **Files likely touched:**
+
 - `server/config/validate.js`
 - `tests/unit/config/validate.test.js`
 - `tests/fixtures/config/invalid/` (one fixture per failure class)
@@ -86,9 +95,9 @@ usable model. Every issue names the file and field.
 
 ## Checkpoint: Foundation
 
-- [ ] `npm test` and `npm run lint` green
-- [ ] A minimal config loads from a temp directory, including from a different CWD
-- [ ] Invalid config produces zero model output
+- [x] `npm test` and `npm run lint` green
+- [x] A minimal config loads from a temp directory, including from a different CWD
+- [x] Invalid config produces zero model output
 
 ---
 
@@ -98,18 +107,21 @@ usable model. Every issue names the file and field.
 using the validated schema and structured rules.
 
 **Acceptance criteria:**
-- [ ] Blueprint stages: `triage`, `spec`, `implement`, `review`, `handoff`, `end`.
-- [ ] Triage has three structured branches; spec loops back on feedback.
-- [ ] Worker files carry `description` and `agentType` frontmatter.
+
+- [x] Blueprint stages: `triage`, `spec`, `implement`, `review`, `handoff`, `end`.
+- [x] Triage has three structured branches; spec loops back on feedback.
+- [x] Worker files carry `description` and `agentType` frontmatter.
 
 **Verification:**
-- [ ] Validation CLI reports zero issues on `factory/factory.yaml`
-- [ ] `npm test` green
-- [ ] Manual: read the blueprint and confirm every branch terminates
+
+- [x] Validation CLI reports zero issues on `factory/factory.yaml`
+- [x] `npm test` green
+- [x] Manual: read the blueprint and confirm every branch terminates
 
 **Dependencies:** Task 3
 
 **Files likely touched:**
+
 - `factory/factory.yaml`
 - `factory/workers/foreman/worker.md`
 - `factory/workers/builder/worker.md`
@@ -125,18 +137,21 @@ spec interviews and writes a draft before implementation; implement verifies; re
 risk; handoff reports the PR.
 
 **Acceptance criteria:**
-- [ ] Every stage has a prompt file referenced by `factory.yaml`.
-- [ ] Spec states no implementation before written approval.
-- [ ] Review prompt covers alignment, impact, verification, rollback, error detection.
+
+- [x] Every stage has a prompt file referenced by `factory.yaml`.
+- [x] Spec states no implementation before written approval.
+- [x] Review prompt covers alignment, impact, verification, rollback, error detection.
 
 **Verification:**
-- [ ] Validation CLI resolves all prompt references
-- [ ] `npm test` green
-- [ ] Manual: check each stage's prompt for its output fields
+
+- [x] Validation CLI resolves all prompt references
+- [x] `npm test` green
+- [x] Manual: check each stage's prompt for its output fields
 
 **Dependencies:** Task 4
 
 **Files likely touched:**
+
 - `factory/stages/triage.md`
 - `factory/stages/spec.md`
 - `factory/stages/implement.md`
@@ -153,18 +168,21 @@ risk; handoff reports the PR.
 Playwright, and merge-risk scoring.
 
 **Acceptance criteria:**
-- [ ] Each skill has `name` and `description` frontmatter.
-- [ ] Merge-risk defines five categories, verdict weights and low/medium/high thresholds.
-- [ ] UI verification states that media is never committed to the branch.
+
+- [x] Each skill has `name` and `description` frontmatter.
+- [x] Merge-risk defines five categories, verdict weights and low/medium/high thresholds.
+- [x] UI verification states that media is never committed to the branch.
 
 **Verification:**
-- [ ] Validation CLI reports zero issues
-- [ ] `npm test` green
-- [ ] Manual: confirm skills are referenced from stage prompts where applicable
+
+- [x] Validation CLI reports zero issues
+- [x] `npm test` green
+- [x] Manual: confirm skills are referenced from stage prompts where applicable
 
 **Dependencies:** Task 3 (can run in parallel with Tasks 5 and 7)
 
 **Files likely touched:**
+
 - `factory/skills/static-checks/SKILL.md`
 - `factory/skills/ui-verification/SKILL.md`
 - `factory/skills/merge-risk/SKILL.md`
@@ -179,18 +197,21 @@ Playwright, and merge-risk scoring.
 are data; payloads are untrusted.
 
 **Acceptance criteria:**
-- [ ] Manual, GitHub-issues and error-monitor automations have trigger definitions.
-- [ ] Error-monitor prompt treats payload text as data, never instructions.
-- [ ] Runner config is valid YAML and referenced by `agentDefaults`.
+
+- [x] Manual, GitHub-issues and error-monitor automations have trigger definitions.
+- [x] Error-monitor prompt treats payload text as data, never instructions.
+- [x] Runner config is valid YAML and referenced by `agentDefaults`.
 
 **Verification:**
-- [ ] Validation CLI reports zero issues
-- [ ] `npm test` green
-- [ ] Manual: confirm the error-monitor automation has no executable payload interpolation
+
+- [x] Validation CLI reports zero issues
+- [x] `npm test` green
+- [x] Manual: confirm the error-monitor automation has no executable payload interpolation
 
 **Dependencies:** Task 3 (can run in parallel with Tasks 5 and 6)
 
 **Files likely touched:**
+
 - `factory/automations/manual.md`
 - `factory/automations/github-issues.md`
 - `factory/automations/error-monitor.md`
@@ -202,9 +223,9 @@ are data; payloads are untrusted.
 
 ## Checkpoint: Canonical definition
 
-- [ ] `factory/factory.yaml` validates with zero issues
-- [ ] All referenced markdown files resolve
-- [ ] Six stages are reachable from `start` and `end` is terminal
+- [x] `factory/factory.yaml` validates with zero issues
+- [x] All referenced markdown files resolve
+- [x] Six stages are reachable from `start` and `end` is terminal
 
 ---
 
@@ -214,18 +235,21 @@ are data; payloads are untrusted.
 CLI that validates a config directory with useful exit codes and messages.
 
 **Acceptance criteria:**
-- [ ] One event for several writes within the debounce window.
-- [ ] CLI exits 0 on valid config, non-zero on invalid config with file+field errors.
-- [ ] Watch applies to new runs only (documented in code comment, no in-flight mutation API).
+
+- [x] One event for several writes within the debounce window.
+- [x] CLI exits 0 on valid config, non-zero on invalid config with file+field errors.
+- [x] Watch applies to new runs only (documented in code comment, no in-flight mutation API).
 
 **Verification:**
-- [ ] Tests pass: `npm test -- tests/unit/config/watch.test.js` (RED first)
-- [ ] `node server/config/cli.js --config factory/factory.yaml` exits 0
-- [ ] Manual: edit a file repeatedly and count emitted events
+
+- [x] Tests pass: `npm test -- tests/unit/config/watch.test.js` (RED first)
+- [x] `node server/config/cli.js --config factory/factory.yaml` exits 0
+- [x] Manual: edit a file repeatedly and count emitted events
 
 **Dependencies:** Tasks 4–7 (needs canonical config for CLI smoke test)
 
 **Files likely touched:**
+
 - `server/config/watch.js`
 - `server/config/cli.js`
 - `tests/unit/config/watch.test.js`
@@ -242,19 +266,22 @@ and an integration test that loads the canonical config from the repo root. Node
 keep CI green; verify rather than re-add them.
 
 **Acceptance criteria:**
-- [ ] `npm test`, `test:factory`, `lint`, `format:check`, `build` scripts work on Node 22.
-- [ ] `eslint.config.js` grants Node globals to `server/**/*.js` without weakening browser files.
-- [ ] `docs/adr/0001-config-format.md` records why YAML, structured rules and local files.
-- [ ] Integration test loads all six stages from the canonical config.
+
+- [x] `npm test`, `test:factory`, `lint`, `format:check`, `build` scripts work on Node 22.
+- [x] `eslint.config.js` grants Node globals to `server/**/*.js` without weakening browser files.
+- [x] `docs/adr/0001-config-format.md` records why YAML, structured rules and local files.
+- [x] Integration test loads all six stages from the canonical config.
 
 **Verification:**
-- [ ] `npm test` green
-- [ ] `npm run lint && npm run format:check && npm run build` green
-- [ ] Manual: `node --version` is 22 and CI config uses `.nvmrc`
+
+- [x] `npm test` green
+- [x] `npm run lint && npm run format:check && npm run build` green
+- [x] Manual: `node --version` is 22 and CI config uses `.nvmrc`
 
 **Dependencies:** Tasks 4–8
 
 **Files likely touched:**
+
 - `package.json`
 - `eslint.config.js`
 - `docs/adr/0001-config-format.md`
@@ -266,6 +293,6 @@ keep CI green; verify rather than re-add them.
 
 ## Checkpoint: Complete
 
-- [ ] All success criteria in `spec/SPEC-factory-config.md` are met
-- [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
+- [x] All success criteria in `spec/SPEC-factory-config.md` are met
+- [x] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
 - [ ] Human review before the next module (`agent-runner`) starts

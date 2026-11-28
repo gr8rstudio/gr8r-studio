@@ -85,13 +85,13 @@ sequential; Task 9 follows the canonical config tasks.
 
 ## Risks and Mitigations
 
-| Risk | Impact | Mitigation |
-|---|---|---|
-| Blueprint contract changes mid-build | High — downstream modules depend on it | ADR-0001 + spec gate; any change updates spec first |
-| `fs.watch` fires duplicate/missed events | Medium — reload storms or stale config | Debounce, tests with temp dirs, document platform limits |
-| YAML parser accepts unexpected shapes | Medium — silent misrouting | Table-driven invalid fixtures, strict validation, no implicit defaults |
-| Absolute local paths leak into config | Medium — machine-specific repo | Validator rejects absolute paths; loader resolves in memory only |
-| Node version drift (22 vs 24) | Low — APIs unavailable in CI | Keep code to Node 22; CI uses `.nvmrc` |
+| Risk                                     | Impact                                 | Mitigation                                                             |
+| ---------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------- |
+| Blueprint contract changes mid-build     | High — downstream modules depend on it | ADR-0001 + spec gate; any change updates spec first                    |
+| `fs.watch` fires duplicate/missed events | Medium — reload storms or stale config | Debounce, tests with temp dirs, document platform limits               |
+| YAML parser accepts unexpected shapes    | Medium — silent misrouting             | Table-driven invalid fixtures, strict validation, no implicit defaults |
+| Absolute local paths leak into config    | Medium — machine-specific repo         | Validator rejects absolute paths; loader resolves in memory only       |
+| Node version drift (22 vs 24)            | Low — APIs unavailable in CI           | Keep code to Node 22; CI uses `.nvmrc`                                 |
 
 ## Open Questions
 
