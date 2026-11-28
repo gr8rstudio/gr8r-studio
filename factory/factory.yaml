@@ -1,0 +1,46 @@
+schemaVersion: v1
+name: Gr8r Factory
+targetRepo: ../scratch-repo
+defaultBranch: main
+agentDefaults:
+  runner: opencode
+  runnerConfig: runners/default.yaml
+  model: opencode/go-fast
+blueprint:
+  worker: foreman
+  start: triage
+  stages:
+    triage:
+      worker: builder
+      prompt: stages/triage.md
+      inputs: [request]
+      outputs: [goal, issue, complexity, specNeeded]
+      to:
+        - stage: spec
+          when: specNeeded == true
+        - stage: implement
+          when: goal == change && specNeeded == false
+        - stage: handoff
+          when: otherwise
+    spec:
+      worker: foreman
+      prompt: stages/spec.md
+      outputs: [approved]
+      # The self-loop is the human gate: feedback revises the same spec PR.
+      to:
+        - stage: implement
+          when: approved == true
+        - stage: spec
+          when: otherwise
+    implement:
+      worker: builder
+      prompt: stages/implement.md
+      to: review
+    review:
+      worker: builder
+      prompt: stages/review.md
+      to: handoff
+    handoff:
+      worker: foreman
+      prompt: stages/handoff.md
+      to: end

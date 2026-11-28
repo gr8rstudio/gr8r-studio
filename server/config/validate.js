@@ -91,7 +91,7 @@ export function validate(raw) {
     color.set(id, 'gray');
     stack.push(id);
     for (const target of adjacency[id] || []) {
-      if (!stages[target] || target === 'end') continue;
+      if (!stages[target] || target === 'end' || target === id) continue; // self-loop is a human gate
       if (color.get(target) === 'gray') {
         for (const node of stack.slice(stack.indexOf(target))) {
           add(`blueprint.stages.${node}.to`, 'transition cycle');

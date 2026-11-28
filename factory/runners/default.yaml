@@ -1,0 +1,30 @@
+# Local runner defaults for V1 factory runs.
+# Referenced by agentDefaults.runner in factory/factory.yaml (V1 default: opencode).
+name: default
+
+runtime:
+  nodeVersion: '22'
+  agent: opencode
+
+execution:
+  mode: shell
+  shell: /bin/sh
+  # Commands are built as argv arrays; config strings are never interpolated into shell text.
+  argvOnly: true
+
+worktree:
+  isolated: true
+  strategy: git-worktree
+  branchPrefix: factory/
+  cleanupOnExit: true
+
+limits:
+  timeoutMs: 600000
+  maxStdoutBytes: 1048576
+  maxStderrBytes: 262144
+
+# Names only. The runner reads values from its own environment at run time;
+# no tokens, passwords or other secret values belong in this file.
+environment:
+  - GITHUB_TOKEN
+  - FACTORY_WEBHOOK_TOKEN
