@@ -9,6 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
+    "test": "node --test tests/unit/config/*.test.js tests/integration/*.test.js",
+    "test:factory": "npm test",
+    "factory:validate": "node server/config/cli.js --config factory/factory.yaml",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
