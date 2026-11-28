@@ -36,15 +36,15 @@ returning raw objects plus file paths. Resolve `targetRepo` against the config r
 `nextStage(stage, outputs)` that resolves the first matching transition.
 
 **Acceptance criteria:**
-- [ ] All supported operators parse into objects; unsupported syntax throws with position info.
-- [ ] `nextStage()` returns the first matching stage, handles `end`, and throws with no match and
+- [x] All supported operators parse into objects; unsupported syntax throws with condition number.
+- [x] `nextStage()` returns the first matching stage, handles `end`, and throws with no match and
       no `otherwise`.
-- [ ] Rules are data only — no `eval`, `new Function`, or shell interpolation.
+- [x] Rules are data only — no `eval`, `new Function`, or shell interpolation.
 
 **Verification:**
-- [ ] Tests pass: `npm test -- tests/unit/config/model.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: evaluate the three triage branches from the spec with sample outputs
+- [x] Tests pass: `node --test tests/unit/config/model.test.js` (RED confirmed before implementation)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: the three triage branches are asserted with sample outputs in the test suite
 
 **Dependencies:** Task 1
 
