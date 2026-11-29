@@ -195,15 +195,15 @@ record the persistence/worktree decisions in ADR-0004.
 
 **Acceptance criteria:**
 
-- [ ] Full loop `triage → spec(gate) → implement → review → handoff → end` is asserted.
-- [ ] ADR-0004 records event-log-as-source-of-truth and worktree lifecycle.
-- [ ] `state/` is gitignored and `npm test` includes the integration test.
+- [x] Full loop `triage → spec(gate) → implement → review → handoff → end` is asserted.
+- [x] ADR-0004 records event-log-as-source-of-truth and worktree lifecycle.
+- [x] `state/` is gitignored and `npm test` includes the integration test.
 
 **Verification:**
 
-- [ ] `npm test` green
-- [ ] `npm run lint && npm run format:check && npm run build` green
-- [ ] Manual: `git status` shows no generated state files
+- [x] `npm test` green
+- [x] `npm run lint && npm run format:check && npm run build` green
+- [x] Manual: `git status` shows no generated state files
 
 **Dependencies:** Task 6
 
@@ -219,6 +219,6 @@ record the persistence/worktree decisions in ADR-0004.
 
 ## Checkpoint: Complete
 
-- [ ] All success criteria in `spec/SPEC-orchestrator.md` are met
-- [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
+- [x] All success criteria in `spec/SPEC-orchestrator.md` are met
+- [x] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
 - [ ] Human review before the next module (`factory-server`) starts
