@@ -67,15 +67,15 @@ and add the `express` dependency.
 
 **Acceptance criteria:**
 
-- [ ] `GET /api/health` and `GET /api/blueprint` respond; blueprint requires a token.
-- [ ] `POST /api/runs`, `POST /api/runs/:id/answer` and `POST /api/runs/:id/cancel` work with a token.
-- [ ] Errors use `{ error: { code, message } }`; bodies are capped at 1 MB.
+- [x] `GET /api/health` and `GET /api/blueprint` respond; blueprint requires a token.
+- [x] `POST /api/runs`, `POST /api/runs/:id/answer` and `POST /api/runs/:id/cancel` work with a token.
+- [x] Errors use `{ error: { code, message } }`; bodies are capped at 1 MB.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/integration/runs-api.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: curl the endpoints with and without the token
+- [x] Tests pass: `node --test tests/integration/runs-api.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: curl the endpoints with and without the token
 
 **Dependencies:** Task 1
 
