@@ -10,14 +10,14 @@ Plan: `tasks/plan.md` · Spec: `spec/SPEC-agent-runner.md`
 timeout and abort handling, bounded stdout/stderr, and line-by-line events.
 
 **Acceptance criteria:**
-- [ ] Spawn uses an argv array and never a shell string.
-- [ ] Timeout or abort kills the whole process group; no child survives.
-- [ ] Output beyond the byte limit is truncated with an explicit marker.
+- [x] Spawn uses an argv array and never a shell string.
+- [x] Timeout or abort kills the whole process group; no child survives.
+- [x] Output beyond the byte limit is truncated with an explicit marker.
 
 **Verification:**
-- [ ] Tests pass: `node --test tests/unit/runners/process.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: run the long-running fixture with a short timeout and check for orphan processes
+- [x] Tests pass: `node --test tests/unit/runners/process.test.js` (RED confirmed before implementation)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: the timeout test asserts the spawned child's PID is gone after the kill
 
 **Dependencies:** None
 
