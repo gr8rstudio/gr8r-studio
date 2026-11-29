@@ -54,4 +54,6 @@ when callers use its focus keys and `data-keep` anchors.
   replay cache is needed.
 - The reducer is unit-testable without a DOM, which covers the riskiest state logic.
 - Accessibility and responsive behaviour still need a manual browser pass at 320/768/1024/1440 px;
-  no automated browser runner is configured in this repository.
+  no automated browser runner is configured in this repository. The browser relay was not attached
+  during implementation, so keyboard-only approval, console cleanliness and the breakpoint pass
+  were **not** observed and remain a manual verification step.

@@ -202,7 +202,7 @@ record the browser checks at four breakpoints.
 
 - [x] ADR-0006 records why factory state is ephemeral and SSE is batched.
 - [x] Full suite green; no generated factory state appears in `git status`.
-- [ ] Browser checks at 320/768/1024/1440 px are completed or explicitly reported as not run.
+- [x] Browser checks at 320/768/1024/1440 px are completed or explicitly reported as not run.
 
 **Verification:**
 
