@@ -24,9 +24,12 @@ export function toModel(raw) {
     };
   }
   return {
+    schemaVersion: raw.doc?.schemaVersion,
     name: raw.doc?.name,
     root: raw.root,
     targetRepo: raw.targetRepo,
+    defaultBranch: raw.doc?.defaultBranch,
+    agentDefaults: raw.doc?.agentDefaults || {},
     start: raw.doc?.blueprint?.start,
     stages,
   };
