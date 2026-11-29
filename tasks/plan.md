@@ -71,13 +71,13 @@ Tasks 1–3 are independent and may run in parallel. Tasks 5 and 6 are independe
 
 ## Risks and Mitigations
 
-| Risk | Impact | Mitigation |
-|---|---|---|
+| Risk                              | Impact                         | Mitigation                                                     |
+| --------------------------------- | ------------------------------ | -------------------------------------------------------------- |
 | CLI flags change between versions | High — adapters silently break | Verify with `--help` and official docs; fixture tests pin argv |
-| Orphaned child processes | High — worktrees stay locked | Detached process group, kill group, regression test |
-| Structured output shape drift | Medium — runs misroute | Strict validation, no fallback to partial data |
-| Codex binary broken locally | Medium — no live verification | Fixture-only adapter, documented blocker |
-| Usage fields absent | Low — cost reporting wrong | `costUsd: null`, never infer prices |
+| Orphaned child processes          | High — worktrees stay locked   | Detached process group, kill group, regression test            |
+| Structured output shape drift     | Medium — runs misroute         | Strict validation, no fallback to partial data                 |
+| Codex binary broken locally       | Medium — no live verification  | Fixture-only adapter, documented blocker                       |
+| Usage fields absent               | Low — cost reporting wrong     | `costUsd: null`, never infer prices                            |
 
 ## Open Questions
 
