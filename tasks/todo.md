@@ -160,15 +160,15 @@ engine, queue, gates, worktrees and event log together.
 
 **Acceptance criteria:**
 
-- [ ] `startRun()` queues a run and returns its id and initial state.
-- [ ] `answerGate()` resumes a gated run; `cancel()` aborts the runner and removes the worktree.
-- [ ] No facade method can merge, push or deploy.
+- [x] `startRun()` queues a run and returns its id and initial state.
+- [x] `answerGate()` resumes a gated run; `cancel()` aborts the runner and removes the worktree.
+- [x] No facade method can merge, push or deploy.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/unit/orchestrator/factory.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: cancel a fake run and confirm the worktree is gone
+- [x] Tests pass: `node --test tests/unit/orchestrator/factory.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: cancel a fake run and confirm the worktree is gone
 
 **Dependencies:** Task 5
 
@@ -183,8 +183,8 @@ engine, queue, gates, worktrees and event log together.
 
 ## Checkpoint: Execution
 
-- [ ] A fake-runner run reaches `handoff` with one event per transition
-- [ ] Gate waits do not consume a concurrency slot
+- [x] A fake-runner run reaches `handoff` with one event per transition
+- [x] Gate waits do not consume a concurrency slot
 
 ---
 

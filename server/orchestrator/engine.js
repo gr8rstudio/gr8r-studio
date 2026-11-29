@@ -54,6 +54,7 @@ export function createEngine({ config, store, log, runner, runnerName = 'opencod
     try {
       const schema = stageSchema(stageDef);
       const result = await runner.run({
+        runId,
         prompt: buildPrompt(stageId, run),
         cwd: run.worktree?.path || config.root,
         mode: stageId === 'spec' || stageId === 'implement' ? 'write' : 'read',
