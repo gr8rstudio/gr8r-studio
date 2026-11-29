@@ -11,15 +11,15 @@ signatures, plus Express middleware.
 
 **Acceptance criteria:**
 
-- [ ] Missing, malformed or invalid tokens return 401 without side effects.
-- [ ] HMAC verification uses `timingSafeEqual` and rejects bad signatures.
-- [ ] No secret value appears in errors or logs.
+- [x] Missing, malformed or invalid tokens return 401 without side effects.
+- [x] HMAC verification uses `timingSafeEqual` and rejects bad signatures.
+- [x] No secret value appears in errors or logs.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/unit/api/auth.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: assert an invalid token never reaches a route handler
+- [x] Tests pass: `node --test tests/unit/api/auth.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: assert an invalid token never reaches a route handler
 
 **Dependencies:** None
 
