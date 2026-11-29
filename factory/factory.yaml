@@ -5,7 +5,7 @@ defaultBranch: main
 agentDefaults:
   runner: opencode
   runnerConfig: runners/default.yaml
-  model: opencode/go-fast
+  model: opencode-go/hy4-flash-free
 blueprint:
   worker: foreman
   start: triage

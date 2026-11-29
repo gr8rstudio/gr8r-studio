@@ -7,3 +7,4 @@ __MACOSX/
 .env*
 state/
 .factory/worktrees/
+scratch-repo/
