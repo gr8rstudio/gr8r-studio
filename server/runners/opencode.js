@@ -1,0 +1,82 @@
+import { normalizeEvents, normalizeResult, normalizeUsage } from './normalize.js';
+import { runProcess as spawnProcess } from './process.js';
+import { parseStructured } from './structured.js';
+
+/** Build `opencode run` arguments. The prompt is always one argv element, never a shell string. */
+function buildArgs(request) {
+  const { prompt, mode, model, agent, session } = request ?? {};
+  if (typeof prompt !== 'string' || prompt.length === 0) {
+    throw new TypeError('prompt must be a non-empty string');
+  }
+
+  const argv = ['opencode', 'run', '--format', 'json'];
+  if (model) argv.push('--model', String(model));
+  if (agent) argv.push('--agent', String(agent));
+  if (session) argv.push('--session', String(session));
+  // Only an explicit write stage may auto-approve tool use; read mode stays permission-safe.
+  if (mode === 'write') argv.push('--auto');
+  argv.push(prompt);
+  return argv;
+}
+
+function parseOpencodeOutput(stdout) {
+  const trimmed = String(stdout ?? '').trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('expected a JSON object');
+    }
+    return parsed;
+  } catch (error) {
+    throw new Error(`opencode produced invalid JSON output: ${error.message}`);
+  }
+}
+
+function collectText(parsed) {
+  if (!parsed) return '';
+  const parts = Array.isArray(parsed.parts) ? parsed.parts : [];
+  const text = parts
+    .filter(part => part && part.type === 'text' && typeof part.text === 'string')
+    .map(part => part.text)
+    .join('\n');
+  return text || (typeof parsed.text === 'string' ? parsed.text : '');
+}
+
+export function createOpencodeRunner({ runProcess = spawnProcess } = {}) {
+  return {
+    name: 'opencode',
+    async run(request) {
+      const argv = buildArgs(request);
+      const proc = await runProcess(argv, {
+        cwd: request.cwd,
+        timeoutMs: request.timeoutMs,
+        maxOutputBytes: request.maxOutputBytes,
+        signal: request.signal,
+      });
+
+      const parsed = parseOpencodeOutput(proc.stdout);
+      const text = collectText(parsed);
+      const output = request.schema ? parseStructured(text, request.schema) : null;
+      const events = normalizeEvents(parsed && Array.isArray(parsed.parts) ? parsed.parts : [], 'opencode');
+
+      const result = normalizeResult({
+        text,
+        output,
+        events,
+        // PROVISIONAL: the OpenCode --format json usage shape is a representative sample, not a
+        // verified contract. Re-check the token fields against a real `opencode run --format json`
+        // output before relying on them; see normalize.js and ADR-0003.
+        usage: normalizeUsage(parsed, 'opencode'),
+        sessionId: parsed?.sessionID ?? parsed?.session_id,
+        exitCode: proc.exitCode,
+        durationMs: proc.durationMs,
+      });
+
+      if (typeof request.onEvent === 'function') {
+        for (const event of result.events) request.onEvent(event);
+      }
+      return result;
+    },
+  };
+}
