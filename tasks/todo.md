@@ -10,11 +10,13 @@ Plan: `tasks/plan.md` · Spec: `spec/SPEC-factory-server.md`
 signatures, plus Express middleware.
 
 **Acceptance criteria:**
+
 - [ ] Missing, malformed or invalid tokens return 401 without side effects.
 - [ ] HMAC verification uses `timingSafeEqual` and rejects bad signatures.
 - [ ] No secret value appears in errors or logs.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/unit/api/auth.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: assert an invalid token never reaches a route handler
@@ -22,6 +24,7 @@ signatures, plus Express middleware.
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `server/api/auth.js`
 - `tests/unit/api/auth.test.js`
 
@@ -35,11 +38,13 @@ signatures, plus Express middleware.
 backfill by `Last-Event-ID`.
 
 **Acceptance criteria:**
+
 - [ ] Frames include `id: <seq>`, `event: <type>` and `data: <json>`.
 - [ ] An invalid `Last-Event-ID` is rejected; a valid one returns only later events.
 - [ ] Keep-alive comments are generated on a fixed interval.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/unit/api/sse.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: inspect a sample frame against MDN's format
@@ -47,6 +52,7 @@ backfill by `Last-Event-ID`.
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `server/api/sse.js`
 - `tests/unit/api/sse.test.js`
 
@@ -60,11 +66,13 @@ backfill by `Last-Event-ID`.
 and add the `express` dependency.
 
 **Acceptance criteria:**
+
 - [ ] `GET /api/health` and `GET /api/blueprint` respond; blueprint requires a token.
 - [ ] `POST /api/runs`, `POST /api/runs/:id/answer` and `POST /api/runs/:id/cancel` work with a token.
 - [ ] Errors use `{ error: { code, message } }`; bodies are capped at 1 MB.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/integration/runs-api.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: curl the endpoints with and without the token
@@ -72,6 +80,7 @@ and add the `express` dependency.
 **Dependencies:** Task 1
 
 **Files likely touched:**
+
 - `server/api/app.js`
 - `server/api/routes/runs.js`
 - `tests/integration/runs-api.test.js`
@@ -93,11 +102,13 @@ and add the `express` dependency.
 **Description:** Mount `GET /api/events` with token auth, event replay and periodic keep-alive.
 
 **Acceptance criteria:**
+
 - [ ] The response is `text/event-stream` with `id`, `event` and `data` fields.
 - [ ] `Last-Event-ID` replays only later events.
 - [ ] Closing the client removes the subscriber without errors.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/integration/events-api.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: connect, emit an event, observe the frame
@@ -105,6 +116,7 @@ and add the `express` dependency.
 **Dependencies:** Tasks 2, 3
 
 **Files likely touched:**
+
 - `server/api/routes/events.js`
 - `server/api/app.js`
 - `tests/integration/events-api.test.js`
@@ -119,11 +131,13 @@ and add the `express` dependency.
 persisted before side effects.
 
 **Acceptance criteria:**
+
 - [ ] Bad token or bad HMAC is rejected before a run starts.
 - [ ] A duplicate delivery id is ignored, including after an app restart.
 - [ ] Payload text is passed to the run as quoted data, never as instructions.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/integration/webhooks-api.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: replay the same delivery id twice and assert one run
@@ -131,6 +145,7 @@ persisted before side effects.
 **Dependencies:** Task 3
 
 **Files likely touched:**
+
 - `server/api/routes/webhooks.js`
 - `server/api/app.js`
 - `tests/integration/webhooks-api.test.js`
@@ -145,11 +160,13 @@ persisted before side effects.
 close or push.
 
 **Acceptance criteria:**
+
 - [ ] Argv never contains `merge`, `push`, `close` or `danger` subcommands.
 - [ ] Issue listing parses `--json` output; comments use `--body-file -` via stdin.
 - [ ] The runner is injectable for hermetic tests.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/unit/api/github.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: `gh issue list --label factory --state open` works with current auth
@@ -157,6 +174,7 @@ close or push.
 **Dependencies:** None (can run in parallel with Tasks 1 and 2)
 
 **Files likely touched:**
+
 - `server/api/github.js`
 - `tests/unit/api/github.test.js`
 
@@ -177,11 +195,13 @@ close or push.
 ADR-0005 and a full API integration test.
 
 **Acceptance criteria:**
+
 - [ ] `npm run dev:factory` binds only `127.0.0.1` and exits cleanly on SIGTERM.
 - [ ] ADR-0005 records the auth model and SSE replay decision.
 - [ ] Full integration test covers start → gate answer → SSE event → webhook trigger.
 
 **Verification:**
+
 - [ ] `npm test` green
 - [ ] `npm run lint && npm run format:check && npm run build` green
 - [ ] Manual: `npm run dev:factory` prints one dev token and serves `/api/health`
@@ -189,6 +209,7 @@ ADR-0005 and a full API integration test.
 **Dependencies:** Tasks 4, 5, 6
 
 **Files likely touched:**
+
 - `server/api/index.js`
 - `docs/adr/0005-factory-http-api.md`
 - `package.json`

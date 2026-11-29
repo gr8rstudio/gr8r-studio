@@ -69,13 +69,13 @@ Tasks 1, 2 and 6 are independent. Tasks 3 → 4 → 5 → 7 are sequential.
 
 ## Risks and Mitigations
 
-| Risk | Impact | Mitigation |
-|---|---|---|
-| Secret leakage into logs/events | High — credential exposure | Env-backed token, no payload logging, redacted errors |
-| Replayed/hijacked webhooks | High — duplicate or forged runs | HMAC + delivered-id dedupe persisted before side effects |
-| SSE reconnect gaps | Medium — UI misses stage events | `id: seq` and backfill from `Last-Event-ID` |
-| Accidental `gh` side effects | High — unwanted merge/close/push | argv allowlist; tests assert forbidden subcommands absent |
-| Express 5 ESM/route differences | Medium — broken handlers | Verify against official API docs; integration tests |
+| Risk                            | Impact                           | Mitigation                                                |
+| ------------------------------- | -------------------------------- | --------------------------------------------------------- |
+| Secret leakage into logs/events | High — credential exposure       | Env-backed token, no payload logging, redacted errors     |
+| Replayed/hijacked webhooks      | High — duplicate or forged runs  | HMAC + delivered-id dedupe persisted before side effects  |
+| SSE reconnect gaps              | Medium — UI misses stage events  | `id: seq` and backfill from `Last-Event-ID`               |
+| Accidental `gh` side effects    | High — unwanted merge/close/push | argv allowlist; tests assert forbidden subcommands absent |
+| Express 5 ESM/route differences | Medium — broken handlers         | Verify against official API docs; integration tests       |
 
 ## Open Questions
 
