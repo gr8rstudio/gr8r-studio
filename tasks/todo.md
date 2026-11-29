@@ -39,15 +39,15 @@ backfill by `Last-Event-ID`.
 
 **Acceptance criteria:**
 
-- [ ] Frames include `id: <seq>`, `event: <type>` and `data: <json>`.
-- [ ] An invalid `Last-Event-ID` is rejected; a valid one returns only later events.
-- [ ] Keep-alive comments are generated on a fixed interval.
+- [x] Frames include `id: <seq>`, `event: <type>` and `data: <json>`.
+- [x] An invalid `Last-Event-ID` is rejected; a valid one returns only later events.
+- [x] Keep-alive comments are generated on a fixed interval.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/unit/api/sse.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: inspect a sample frame against MDN's format
+- [x] Tests pass: `node --test tests/unit/api/sse.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: inspect a sample frame against MDN's format
 
 **Dependencies:** None
 
@@ -92,8 +92,8 @@ and add the `express` dependency.
 
 ## Checkpoint: Foundations
 
-- [ ] Unauthenticated mutations return 401
-- [ ] Runs can be started, answered and cancelled over HTTP
+- [x] Unauthenticated mutations return 401
+- [x] Runs can be started, answered and cancelled over HTTP
 
 ---
 
@@ -103,15 +103,15 @@ and add the `express` dependency.
 
 **Acceptance criteria:**
 
-- [ ] The response is `text/event-stream` with `id`, `event` and `data` fields.
-- [ ] `Last-Event-ID` replays only later events.
-- [ ] Closing the client removes the subscriber without errors.
+- [x] The response is `text/event-stream` with `id`, `event` and `data` fields.
+- [x] `Last-Event-ID` replays only later events.
+- [x] Closing the client removes the subscriber without errors.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/integration/events-api.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: connect, emit an event, observe the frame
+- [x] Tests pass: `node --test tests/integration/events-api.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: connect, emit an event, observe the frame
 
 **Dependencies:** Tasks 2, 3
 
@@ -132,15 +132,15 @@ persisted before side effects.
 
 **Acceptance criteria:**
 
-- [ ] Bad token or bad HMAC is rejected before a run starts.
-- [ ] A duplicate delivery id is ignored, including after an app restart.
-- [ ] Payload text is passed to the run as quoted data, never as instructions.
+- [x] Bad token or bad HMAC is rejected before a run starts.
+- [x] A duplicate delivery id is ignored, including after an app restart.
+- [x] Payload text is passed to the run as quoted data, never as instructions.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/integration/webhooks-api.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: replay the same delivery id twice and assert one run
+- [x] Tests pass: `node --test tests/integration/webhooks-api.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: replay the same delivery id twice and assert one run
 
 **Dependencies:** Task 3
 
@@ -161,15 +161,16 @@ close or push.
 
 **Acceptance criteria:**
 
-- [ ] Argv never contains `merge`, `push`, `close` or `danger` subcommands.
-- [ ] Issue listing parses `--json` output; comments use `--body-file -` via stdin.
-- [ ] The runner is injectable for hermetic tests.
+- [x] Argv never contains `merge`, `push`, `close` or `danger` subcommands.
+- [x] Issue listing parses `--json` output; comments write the body to a temp file and pass it with
+      `--body-file <path>`.
+- [x] The runner is injectable for hermetic tests.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/unit/api/github.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: `gh issue list --label factory --state open` works with current auth
+- [x] Tests pass: `node --test tests/unit/api/github.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: `gh issue list --label factory --state open` works with current auth
 
 **Dependencies:** None (can run in parallel with Tasks 1 and 2)
 
