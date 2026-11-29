@@ -118,7 +118,8 @@ export function createRunsRouter({ factory }) {
 - [ ] Webhook requests with a bad token or bad HMAC are rejected; duplicate delivery ids are
       ignored across restarts; a valid alert starts a run.
 - [ ] The `gh` adapter's argv never contains `merge`, `push`, `close` or `danger` subcommands.
-- [ ] No token, secret or raw payload text appears in the event log or server logs.
+- [ ] No token or secret appears in the event log or server logs; webhook payload text appears only
+      inside a quoted data block in the run request, never as instructions.
 - [ ] ADR-0005 records the loopback-only auth model and SSE replay decision.
 
 ## Out of Scope (Deferred)

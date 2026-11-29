@@ -185,8 +185,8 @@ close or push.
 
 ## Checkpoint: Streams and triggers
 
-- [ ] SSE replays from Last-Event-ID
-- [ ] Duplicate webhook deliveries are ignored across restarts
+- [x] SSE replays from Last-Event-ID
+- [x] Duplicate webhook deliveries are ignored across restarts
 
 ---
 
@@ -197,15 +197,15 @@ ADR-0005 and a full API integration test.
 
 **Acceptance criteria:**
 
-- [ ] `npm run dev:factory` binds only `127.0.0.1` and exits cleanly on SIGTERM.
-- [ ] ADR-0005 records the auth model and SSE replay decision.
-- [ ] Full integration test covers start → gate answer → SSE event → webhook trigger.
+- [x] `npm run dev:factory` binds only `127.0.0.1` and exits cleanly on SIGTERM.
+- [x] ADR-0005 records the auth model and SSE replay decision.
+- [x] Full integration test covers start → gate answer → SSE event → webhook trigger.
 
 **Verification:**
 
-- [ ] `npm test` green
-- [ ] `npm run lint && npm run format:check && npm run build` green
-- [ ] Manual: `npm run dev:factory` prints one dev token and serves `/api/health`
+- [x] `npm test` green
+- [x] `npm run lint && npm run format:check && npm run build` green
+- [x] Manual: `npm run dev:factory` prints one dev token and serves `/api/health`
 
 **Dependencies:** Tasks 4, 5, 6
 
@@ -222,6 +222,6 @@ ADR-0005 and a full API integration test.
 
 ## Checkpoint: Complete
 
-- [ ] All success criteria in `spec/SPEC-factory-server.md` are met
-- [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
+- [x] All success criteria in `spec/SPEC-factory-server.md` are met
+- [x] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
 - [ ] Human review before the next module (`factory-ui`) starts

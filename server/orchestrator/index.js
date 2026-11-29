@@ -22,8 +22,8 @@ function slugify(text) {
  * Factory facade: owns runs, gates, the concurrency queue and worktree cleanup.
  * It never merges, pushes, deploys or deletes remote refs.
  */
-export function createFactory({ config, stateDir, runner, concurrency = 2, worktree = {} }) {
-  const log = createEventLog(path.join(stateDir, 'events.ndjson'));
+export function createFactory({ config, stateDir, runner, log: suppliedLog, concurrency = 2, worktree = {} }) {
+  const log = suppliedLog || createEventLog(path.join(stateDir, 'events.ndjson'));
   const store = createRunStore({ log, snapshotFile: path.join(stateDir, 'runs.json') });
   const queue = createQueue({ concurrency });
   const ops = {
