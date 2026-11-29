@@ -4,14 +4,14 @@ import { parseStructured } from './structured.js';
 
 /** Build `opencode run` arguments. The prompt is always one argv element, never a shell string. */
 function buildArgs(request) {
-  const { prompt, mode, model, agent, session } = request ?? {};
+  const { prompt, mode, model, session } = request ?? {};
   if (typeof prompt !== 'string' || prompt.length === 0) {
     throw new TypeError('prompt must be a non-empty string');
   }
 
   const argv = ['opencode', 'run', '--format', 'json'];
   if (model) argv.push('--model', String(model));
-  if (agent) argv.push('--agent', String(agent));
+  // Worker personas live in stage prompts; OpenCode has no registered agent named "builder".
   if (session) argv.push('--session', String(session));
   // Only an explicit write stage may auto-approve tool use; read mode stays permission-safe.
   if (mode === 'write') argv.push('--auto');

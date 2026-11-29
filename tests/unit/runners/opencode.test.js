@@ -57,29 +57,17 @@ describe('createOpencodeRunner argv', () => {
     assert.ok(!argv.some(arg => arg.includes('--dangerously-skip-permissions')));
   });
 
-  it('adds optional model, agent and session flags before the prompt', async () => {
+  it('adds optional model and session flags but no adapter-specific agent', async () => {
     const { runProcessStub, calls } = stubProcess();
     await createOpencodeRunner({ runProcess: runProcessStub }).run({
       prompt: 'hello',
       mode: 'read',
-      model: 'opencode/go-fast',
+      model: 'opencode-go/hy4-flash-free',
       agent: 'builder',
       session: 'ses_existing',
     });
 
-    assert.deepEqual(calls[0].argv, [
-      'opencode',
-      'run',
-      '--format',
-      'json',
-      '--model',
-      'opencode/go-fast',
-      '--agent',
-      'builder',
-      '--session',
-      'ses_existing',
-      'hello',
-    ]);
+    assert.deepEqual(calls[0].argv, ['opencode', 'run', '--format', 'json', '--model', 'opencode-go/hy4-flash-free', '--session', 'ses_existing', 'hello']);
   });
 
   it('adds --auto only in write mode', async () => {
