@@ -71,13 +71,13 @@ and the route/sidebar wiring.
 
 ## Risks and Mitigations
 
-| Risk | Impact | Mitigation |
-|---|---|---|
-| SSE re-render storm resets focus/caret | High — unusable forms | Batch with rAF; reuse existing focus/scroll preservation |
-| Token leakage through URL/localStorage | High — credential exposure | sessionStorage + SameSite cookie; tests assert absence |
-| New UI ignores design tokens | Medium — inconsistent look | CSS uses only existing tokens; design review in Task 7 |
-| Browser verification not automated | Medium — visual regressions | Run available browser tooling; state explicitly what was not run |
-| Route registration missed | Medium — 404 on new pages | Add route names, page map and sidebar entries together in Task 6 |
+| Risk                                   | Impact                      | Mitigation                                                       |
+| -------------------------------------- | --------------------------- | ---------------------------------------------------------------- |
+| SSE re-render storm resets focus/caret | High — unusable forms       | Batch with rAF; reuse existing focus/scroll preservation         |
+| Token leakage through URL/localStorage | High — credential exposure  | sessionStorage + SameSite cookie; tests assert absence           |
+| New UI ignores design tokens           | Medium — inconsistent look  | CSS uses only existing tokens; design review in Task 7           |
+| Browser verification not automated     | Medium — visual regressions | Run available browser tooling; state explicitly what was not run |
+| Route registration missed              | Medium — 404 on new pages   | Add route names, page map and sidebar entries together in Task 6 |
 
 ## Open Questions
 
