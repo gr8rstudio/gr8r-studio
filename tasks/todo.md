@@ -10,18 +10,21 @@ Plan: `tasks/plan.md` · Spec: `spec/SPEC-orchestrator.md`
 subscription for future SSE consumers.
 
 **Acceptance criteria:**
-- [ ] Each event has `schemaVersion`, `seq`, `at`, `runId`, `stageId`, `type`, `data`.
-- [ ] `seq` increases monotonically across restarts; reads return events in order.
-- [ ] Subscribers receive newly appended events without polling.
+
+- [x] Each event has `schemaVersion`, `seq`, `at`, `runId`, `stageId`, `type`, `data`.
+- [x] `seq` increases monotonically across restarts; reads return events in order.
+- [x] Subscribers receive newly appended events without polling.
 
 **Verification:**
-- [ ] Tests pass: `node --test tests/unit/orchestrator/events.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: append events, reopen the log and confirm `seq` continues
+
+- [x] Tests pass: `node --test tests/unit/orchestrator/events.test.js` (RED confirmed before implementation)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: the reopen test confirms `seq` continues at 2
 
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `server/orchestrator/events.js`
 - `tests/unit/orchestrator/events.test.js`
 
@@ -35,11 +38,13 @@ subscription for future SSE consumers.
 the event log when the snapshot is missing or stale.
 
 **Acceptance criteria:**
+
 - [ ] Snapshot writes are atomic (temp file + rename) and include `lastSeq`.
 - [ ] Deleting or truncating the snapshot still rebuilds identical run state from the log.
 - [ ] Only the orchestrator mutates run state.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/unit/orchestrator/store.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: simulate a crash by removing the snapshot and reloading
@@ -47,6 +52,7 @@ the event log when the snapshot is missing or stale.
 **Dependencies:** Task 1
 
 **Files likely touched:**
+
 - `server/orchestrator/store.js`
 - `tests/unit/orchestrator/store.test.js`
 
@@ -60,11 +66,13 @@ the event log when the snapshot is missing or stale.
 names, with serialised operations.
 
 **Acceptance criteria:**
+
 - [ ] `addWorktree()` creates branch `factory/<runId>/<slug>` from the configured default branch.
 - [ ] Concurrent additions to the same repository do not collide.
 - [ ] `removeWorktree()` removes the worktree; cancel does not leave stale entries.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/unit/orchestrator/worktree.test.js` (RED first, temp git repo)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: `git worktree list --porcelain` shows no leftovers after the test
@@ -72,6 +80,7 @@ names, with serialised operations.
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `server/orchestrator/worktree.js`
 - `tests/unit/orchestrator/worktree.test.js`
 
@@ -85,11 +94,13 @@ names, with serialised operations.
 run waits for approval.
 
 **Acceptance criteria:**
+
 - [ ] Gate answers are `{ approved, feedback }`; invalid answers are rejected.
 - [ ] A run awaiting a gate does not occupy a concurrency slot.
 - [ ] Queued runs start in submission order when a slot frees.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/unit/orchestrator/gates.test.js` and `queue.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: trace a queue with two running and one gated run
@@ -97,6 +108,7 @@ run waits for approval.
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `server/orchestrator/gates.js`
 - `server/orchestrator/queue.js`
 - `tests/unit/orchestrator/gates.test.js`
@@ -119,11 +131,13 @@ run waits for approval.
 validate its output, and apply `nextStage()` to advance the blueprint.
 
 **Acceptance criteria:**
+
 - [ ] Stage prompts include prior stage outputs and the original request as structured data.
 - [ ] Structured output is validated against the stage's declared fields.
 - [ ] `nextStage()` routing controls transitions, including the spec self-loop.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/unit/orchestrator/engine.test.js` (RED first, fake runner)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: walk the three triage branches with fake outputs
@@ -131,6 +145,7 @@ validate its output, and apply `nextStage()` to advance the blueprint.
 **Dependencies:** Tasks 1, 2, 3, 4
 
 **Files likely touched:**
+
 - `server/orchestrator/engine.js`
 - `tests/unit/orchestrator/engine.test.js`
 
@@ -144,11 +159,13 @@ validate its output, and apply `nextStage()` to advance the blueprint.
 engine, queue, gates, worktrees and event log together.
 
 **Acceptance criteria:**
+
 - [ ] `startRun()` queues a run and returns its id and initial state.
 - [ ] `answerGate()` resumes a gated run; `cancel()` aborts the runner and removes the worktree.
 - [ ] No facade method can merge, push or deploy.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/unit/orchestrator/factory.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: cancel a fake run and confirm the worktree is gone
@@ -156,6 +173,7 @@ engine, queue, gates, worktrees and event log together.
 **Dependencies:** Task 5
 
 **Files likely touched:**
+
 - `server/orchestrator/index.js`
 - `tests/unit/orchestrator/factory.test.js`
 
@@ -176,11 +194,13 @@ engine, queue, gates, worktrees and event log together.
 record the persistence/worktree decisions in ADR-0004.
 
 **Acceptance criteria:**
+
 - [ ] Full loop `triage → spec(gate) → implement → review → handoff → end` is asserted.
 - [ ] ADR-0004 records event-log-as-source-of-truth and worktree lifecycle.
 - [ ] `state/` is gitignored and `npm test` includes the integration test.
 
 **Verification:**
+
 - [ ] `npm test` green
 - [ ] `npm run lint && npm run format:check && npm run build` green
 - [ ] Manual: `git status` shows no generated state files
@@ -188,6 +208,7 @@ record the persistence/worktree decisions in ADR-0004.
 **Dependencies:** Task 6
 
 **Files likely touched:**
+
 - `tests/integration/full-loop.test.js`
 - `docs/adr/0004-orchestrator-persistence.md`
 - `.gitignore`
