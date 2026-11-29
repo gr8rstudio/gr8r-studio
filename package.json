@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "node --test tests/unit/config/*.test.js tests/unit/runners/*.test.js tests/unit/orchestrator/*.test.js tests/unit/api/*.test.js tests/integration/*.test.js",
+    "test": "node --test tests/unit/config/*.test.js tests/unit/runners/*.test.js tests/unit/orchestrator/*.test.js tests/unit/api/*.test.js tests/unit/ui/*.test.js tests/integration/*.test.js",
     "test:factory": "npm test",
     "factory:validate": "node server/config/cli.js --config factory/factory.yaml",
     "runners:doctor": "node server/runners/doctor.js",

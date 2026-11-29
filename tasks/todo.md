@@ -10,18 +10,21 @@ Plan: `tasks/plan.md` · Spec: `spec/SPEC-factory-ui.md`
 status filters, cycle-time calculation and error-state mapping. Include UI tests in `npm test`.
 
 **Acceptance criteria:**
-- [ ] `applyFactoryEvent(state, event)` ignores duplicates and out-of-order seq values.
-- [ ] Events are capped at 500 while `lastSeq` keeps increasing.
-- [ ] Gate detection, status filtering and cycle time are pure and testable without DOM.
+
+- [x] `applyFactoryEvent(state, event)` ignores duplicates and out-of-order seq values.
+- [x] Events are capped at 500 while `lastSeq` keeps increasing.
+- [x] Gate detection, status filtering and cycle time are pure and testable without DOM.
 
 **Verification:**
-- [ ] Tests pass: `node --test tests/unit/ui/factory-state.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: inspect the reducer output for a sample gated run
+
+- [x] Tests pass: `node --test tests/unit/ui/factory-state.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: inspect the reducer output for a sample gated run
 
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `src/core/factory-state.js`
 - `tests/unit/ui/factory-state.test.js`
 - `package.json`
@@ -36,18 +39,21 @@ status filters, cycle-time calculation and error-state mapping. Include UI tests
 client that deduplicates by seq and batches notifications with `requestAnimationFrame`.
 
 **Acceptance criteria:**
-- [ ] API errors map to `{ code, message }` and never include the token.
-- [ ] SSE frames are parsed safely; `Last-Event-ID` is sent on reconnect by the browser.
-- [ ] Callbacks are batched to at most one per animation frame.
+
+- [x] API errors map to `{ code, message }` and never include the token.
+- [x] SSE frames are parsed safely; `Last-Event-ID` is sent on reconnect by the browser.
+- [x] Callbacks are batched to at most one per animation frame.
 
 **Verification:**
-- [ ] Tests pass: `node --test tests/unit/ui/clients.test.js` (RED first, injected fetch/EventSource)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: verify no token appears in URLs or DOM
+
+- [x] Tests pass: `node --test tests/unit/ui/clients.test.js` (RED first, injected fetch/EventSource)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: verify no token appears in URLs or DOM
 
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `src/core/api.js`
 - `src/core/eventsource.js`
 - `tests/unit/ui/clients.test.js`
@@ -62,18 +68,21 @@ client that deduplicates by seq and batches notifications with `requestAnimation
 middleware for SSE requests.
 
 **Acceptance criteria:**
-- [ ] Vite proxies the `/api` prefix (including `/api/events`) to `127.0.0.1:4317`.
-- [ ] `auth.requireToken` accepts the cookie in addition to the Bearer header, constant-time.
-- [ ] Missing/invalid cookie still returns 401.
+
+- [x] Vite proxies the `/api` prefix (including `/api/events`) to `127.0.0.1:4317`.
+- [x] `auth.requireToken` accepts the cookie in addition to the Bearer header, constant-time.
+- [x] Missing/invalid cookie still returns 401.
 
 **Verification:**
-- [ ] Tests pass: `node --test tests/unit/api/auth-cookie.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: `npm run dev` + `npm run dev:factory` reach the API from the browser
+
+- [x] Tests pass: `node --test tests/unit/api/auth-cookie.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: `npm run dev` + `npm run dev:factory` reach the API from the browser
 
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `vite.config.js`
 - `server/api/auth.js`
 - `tests/unit/api/auth-cookie.test.js`
@@ -84,8 +93,8 @@ middleware for SSE requests.
 
 ## Checkpoint: Foundations
 
-- [ ] Reducer deduplicates by seq and caps events at 500
-- [ ] API client surfaces errors; SSE client reconnects with Last-Event-ID
+- [x] Reducer deduplicates by seq and caps events at 500
+- [x] API client surfaces errors; SSE client reconnects with Last-Event-ID
 
 ---
 
@@ -95,11 +104,13 @@ middleware for SSE requests.
 filterable runs list, read-only blueprint viewer.
 
 **Acceptance criteria:**
+
 - [ ] Each page has loading, empty, error and success states.
 - [ ] KPI cards reuse `.stat`; lists reuse existing row patterns and `--gutter`.
 - [ ] Markup is escaped; status is paired with text and icons.
 
 **Verification:**
+
 - [ ] `npm run lint` and `npm run format:check` pass
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: render each page against the real API with no console errors
@@ -107,6 +118,7 @@ filterable runs list, read-only blueprint viewer.
 **Dependencies:** Tasks 1, 2, 3
 
 **Files likely touched:**
+
 - `src/pages/factory.js`
 - `src/pages/factory-runs.js`
 - `src/pages/factory-blueprint.js`
@@ -122,11 +134,13 @@ filterable runs list, read-only blueprint viewer.
 approval form, cancel and PR link.
 
 **Acceptance criteria:**
+
 - [ ] Gate form validates approved/feedback before submit and keeps state on failure.
 - [ ] Cancel and gate actions use `data-a` handlers; focus returns to the opener.
 - [ ] Live stage updates do not reset the feedback textarea.
 
 **Verification:**
+
 - [ ] `npm run lint` and `npm run format:check` pass
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: approve a gate with keyboard only
@@ -134,6 +148,7 @@ approval form, cancel and PR link.
 **Dependencies:** Task 4
 
 **Files likely touched:**
+
 - `src/overlays/factory-drawer.js`
 - `src/styles/pages/factory.css`
 
@@ -147,11 +162,13 @@ approval form, cancel and PR link.
 gate-count badge, and import the actions module in `main.js`.
 
 **Acceptance criteria:**
+
 - [ ] Dashboard, runs and blueprint routes resolve with correct titles and breadcrumbs.
 - [ ] Sidebar shows the Factory group with the current gate count.
 - [ ] New run, answer, cancel, refresh and connect actions work with keyboard.
 
 **Verification:**
+
 - [ ] `npm run lint` and `npm run format:check` pass
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: tab through the factory surfaces and open/close the drawer
@@ -159,6 +176,7 @@ gate-count badge, and import the actions module in `main.js`.
 **Dependencies:** Tasks 4, 5
 
 **Files likely touched:**
+
 - `src/actions/factory.js`
 - `src/shell/layout.js`
 - `src/shell/render.js`
@@ -181,11 +199,13 @@ gate-count badge, and import the actions module in `main.js`.
 record the browser checks at four breakpoints.
 
 **Acceptance criteria:**
+
 - [ ] ADR-0006 records why factory state is ephemeral and SSE is batched.
 - [ ] Full suite green; no generated factory state appears in `git status`.
 - [ ] Browser checks at 320/768/1024/1440 px are completed or explicitly reported as not run.
 
 **Verification:**
+
 - [ ] `npm test` green
 - [ ] `npm run lint && npm run format:check && npm run build` green
 - [ ] Manual: keyboard pass and console check in the available browser tooling
@@ -193,6 +213,7 @@ record the browser checks at four breakpoints.
 **Dependencies:** Task 6
 
 **Files likely touched:**
+
 - `docs/adr/0006-factory-ui-state.md`
 
 **Estimated scope:** Small (1 file)
