@@ -24,13 +24,27 @@ function parseOpencodeOutput(stdout) {
   if (!trimmed) return null;
   try {
     const parsed = JSON.parse(trimmed);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error('expected a JSON object');
-    }
-    return parsed;
-  } catch (error) {
-    throw new Error(`opencode produced invalid JSON output: ${error.message}`);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+  } catch {
+    // `opencode run --format json` emits JSONL events, not one JSON document.
   }
+  const events = trimmed.split('\n').flatMap(line => {
+    try {
+      const value = JSON.parse(line);
+      return value && typeof value === 'object' ? [value] : [];
+    } catch {
+      return [];
+    }
+  });
+  if (!events.length) throw new Error('opencode produced invalid JSON output');
+  const parts = events.flatMap(event => (Array.isArray(event.parts) ? event.parts : event.part ? [event.part] : []));
+  const finish = events.find(event => event.part?.type === 'step-finish')?.part || {};
+  return {
+    parts,
+    sessionID: events.find(event => event.sessionID)?.sessionID,
+    tokens: finish.tokens,
+    cost: finish.cost,
+  };
 }
 
 function collectText(parsed) {

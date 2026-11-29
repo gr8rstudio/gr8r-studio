@@ -115,7 +115,7 @@ function extractOpencode(raw) {
   return {
     inputTokens: firstNumber(tokens.input, raw.inputTokens),
     outputTokens: firstNumber(tokens.output, raw.outputTokens),
-    cachedInputTokens: firstNumber(tokens.cacheRead, tokens.cachedInputTokens),
+    cachedInputTokens: firstNumber(tokens.cache?.read, tokens.cacheRead, tokens.cachedInputTokens),
     costUsd: firstNumber(raw.cost, raw.costUsd, tokens.cost),
   };
 }
