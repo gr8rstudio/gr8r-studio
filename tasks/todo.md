@@ -39,15 +39,15 @@ the event log when the snapshot is missing or stale.
 
 **Acceptance criteria:**
 
-- [ ] Snapshot writes are atomic (temp file + rename) and include `lastSeq`.
-- [ ] Deleting or truncating the snapshot still rebuilds identical run state from the log.
-- [ ] Only the orchestrator mutates run state.
+- [x] Snapshot writes are atomic (temp file + rename) and include `lastSeq`.
+- [x] Deleting or truncating the snapshot still rebuilds identical run state from the log.
+- [x] Only the orchestrator mutates run state.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/unit/orchestrator/store.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: simulate a crash by removing the snapshot and reloading
+- [x] Tests pass: `node --test tests/unit/orchestrator/store.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: simulate a crash by removing the snapshot and reloading
 
 **Dependencies:** Task 1
 
@@ -67,15 +67,15 @@ names, with serialised operations.
 
 **Acceptance criteria:**
 
-- [ ] `addWorktree()` creates branch `factory/<runId>/<slug>` from the configured default branch.
-- [ ] Concurrent additions to the same repository do not collide.
-- [ ] `removeWorktree()` removes the worktree; cancel does not leave stale entries.
+- [x] `addWorktree()` creates branch `factory/<runId>/<slug>` from the configured default branch.
+- [x] Concurrent additions to the same repository do not collide.
+- [x] `removeWorktree()` removes the worktree; cancel does not leave stale entries.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/unit/orchestrator/worktree.test.js` (RED first, temp git repo)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: `git worktree list --porcelain` shows no leftovers after the test
+- [x] Tests pass: `node --test tests/unit/orchestrator/worktree.test.js` (RED first, temp git repo)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: `git worktree list --porcelain` shows no leftovers after the test
 
 **Dependencies:** None
 
@@ -95,15 +95,15 @@ run waits for approval.
 
 **Acceptance criteria:**
 
-- [ ] Gate answers are `{ approved, feedback }`; invalid answers are rejected.
-- [ ] A run awaiting a gate does not occupy a concurrency slot.
-- [ ] Queued runs start in submission order when a slot frees.
+- [x] Gate answers are `{ approved, feedback }`; invalid answers are rejected.
+- [x] A run awaiting a gate does not occupy a concurrency slot.
+- [x] Queued runs start in submission order when a slot frees.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/unit/orchestrator/gates.test.js` and `queue.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: trace a queue with two running and one gated run
+- [x] Tests pass: `node --test tests/unit/orchestrator/gates.test.js` and `queue.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: trace a queue with two running and one gated run
 
 **Dependencies:** None
 
@@ -120,8 +120,8 @@ run waits for approval.
 
 ## Checkpoint: Foundations
 
-- [ ] Snapshot rebuild from the log matches live state
-- [ ] Worktrees are unique and removed on cancel
+- [x] Snapshot rebuild from the log matches live state
+- [x] Worktrees are unique and removed on cancel
 
 ---
 

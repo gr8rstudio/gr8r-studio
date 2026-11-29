@@ -69,13 +69,13 @@ Tasks 1, 3 and 4 are independent; Task 2 follows Task 1. Tasks 5, 6 and 7 are se
 
 ## Risks and Mitigations
 
-| Risk | Impact | Mitigation |
-|---|---|---|
-| Worktree collisions between parallel runs | High — wrong branch checked out | Run-scoped branch names + serialised add/remove |
-| Event log and snapshot diverge after a crash | High — replay gives wrong state | Log is source of truth; atomic snapshot; rebuild test |
-| Gate occupies a concurrency slot forever | Medium — queue stalls | Queue releases slot on `awaiting_gate`; regression test |
-| No real scratch repository | Medium — no live run possible | Tests use temporary git repos; live run needs user path |
-| Accidental merge/push from a stage | High — violates human gate | No such command in code; test asserts construction never happens |
+| Risk                                         | Impact                          | Mitigation                                                       |
+| -------------------------------------------- | ------------------------------- | ---------------------------------------------------------------- |
+| Worktree collisions between parallel runs    | High — wrong branch checked out | Run-scoped branch names + serialised add/remove                  |
+| Event log and snapshot diverge after a crash | High — replay gives wrong state | Log is source of truth; atomic snapshot; rebuild test            |
+| Gate occupies a concurrency slot forever     | Medium — queue stalls           | Queue releases slot on `awaiting_gate`; regression test          |
+| No real scratch repository                   | Medium — no live run possible   | Tests use temporary git repos; live run needs user path          |
+| Accidental merge/push from a stage           | High — violates human gate      | No such command in code; test asserts construction never happens |
 
 ## Open Questions
 

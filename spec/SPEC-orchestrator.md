@@ -36,7 +36,7 @@ queued → running(stage) → awaiting_gate(answer) → running(next stage) → 
 
 - Node.js 22 (matches `.nvmrc` and CI), ES modules, no new runtime dependencies.
 - Git via argv arrays through the existing `runProcess` helper; `git worktree add -b <branch> <path>
-  <commit-ish>`, `git worktree remove <path>`, `git worktree list --porcelain`.
+<commit-ish>`, `git worktree remove <path>`, `git worktree list --porcelain`.
 - Persistence: append-only NDJSON log plus a derived JSON snapshot written atomically (temp file +
   rename). No database server.
 - `node:events` for in-process subscriptions; `node:crypto.randomUUID()` for run ids.
