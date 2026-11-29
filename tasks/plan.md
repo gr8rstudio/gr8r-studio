@@ -1,88 +1,91 @@
-# Implementation Plan: factory-server (V1)
+# Implementation Plan: factory-ui (V1)
 
-Source spec: `spec/SPEC-factory-server.md`
-Previous module plan: `tasks/plan-orchestrator.md` (complete, archived)
+Source spec: `spec/SPEC-factory-ui.md`
+Previous module plan: `tasks/plan-factory-server.md` (complete, archived)
 
 ## Overview
 
-Add a small Express 5 service bound to `127.0.0.1` that exposes the orchestrator over REST and SSE,
-ingests authenticated webhooks with persisted dedupe, and wraps the `gh` CLI for issue/PR work. The
-UI consumes this contract in the next module.
+Add the factory control plane to the existing Gr8r Studio shell: ephemeral state reducer, REST/SSE
+clients, three pages, a run drawer with human gates, actions/routing/sidebar wiring, and a design
+ADR. No framework migration and no persistence of factory state.
 
 ## Architecture Decisions
 
-- Express 5 only; no supertest, no new runtime dependency beyond Express (approved in ADR-0002).
-- Token auth for mutations and SSE; bearer + HMAC for webhooks; all comparisons constant-time.
-- SSE frames use the event log's `seq` as `id` and replay from `Last-Event-ID`.
-- Webhook dedupe keys are persisted in the event log before any side effect, so they survive
-  restarts.
-- Route handlers are thin: validate → call facade → serialise. `gh` calls use argv arrays.
+- `S.factory` is ephemeral; `save()` continues to persist only `{data, prefs, views, collapsed}`.
+- A pure reducer owns event dedupe by `seq`, the 500-event cap and gate detection; DOM code only
+  renders it.
+- SSE events are batched into at most one `render()` per animation frame.
+- The token lives in `sessionStorage` plus a `SameSite=Strict` cookie; never in URLs/localStorage.
+- Vite dev proxies `/api` to `127.0.0.1:4317`; auth accepts the cookie for SSE.
+- All markup uses existing tokens, `ic()` icons, `esc()` escaping and the `data-a` action table.
 
 ## Dependency Graph
 
 ```text
-Task 1: auth ─────────────┐
-Task 2: SSE formatting ───┼── Task 3: app + runs routes
-Task 6: gh adapter ───────┘            │
-                              Task 4: SSE route
-                                        │
-                              Task 5: webhooks route
-                                        │
-                              Task 7: entrypoint + ADR + integration
+Task 1: state reducer ─┐
+Task 2: API/SSE clients ┼── Task 4: pages + CSS
+Task 3: proxy + cookie ─┘        │
+                         Task 5: run drawer
+                                  │
+                         Task 6: actions + routing + sidebar
+                                  │
+                         Task 7: ADR + final verification
 ```
 
-Tasks 1, 2 and 6 are independent. Tasks 3 → 4 → 5 → 7 are sequential.
+Tasks 1–3 are independent. Tasks 4 → 5 → 6 → 7 are sequential because they share `factory.css`
+and the route/sidebar wiring.
 
 ## Task List
 
 ### Phase 1: Foundations
 
-- [ ] Task 1: Add token and HMAC authentication
-- [ ] Task 2: Format and backfill SSE frames
-- [ ] Task 3: Build the Express app and runs API
+- [ ] Task 1: Add the factory state reducer and UI test glob
+- [ ] Task 2: Add REST and SSE clients
+- [ ] Task 3: Wire the dev proxy and cookie auth fallback
 
 ### Checkpoint: Foundations
 
-- [ ] Unauthenticated mutations return 401
-- [ ] Runs can be started, answered and cancelled over HTTP
+- [ ] Reducer deduplicates by seq and caps events at 500
+- [ ] API client surfaces errors; SSE client reconnects with Last-Event-ID
 
-### Phase 2: Streams and triggers
+### Phase 2: Surfaces
 
-- [ ] Task 4: Expose the SSE endpoint
-- [ ] Task 5: Ingest authenticated webhooks with dedupe
-- [ ] Task 6: Add the GitHub CLI adapter
+- [ ] Task 4: Build dashboard, runs list and blueprint pages
+- [ ] Task 5: Build the run drawer with the gate form
+- [ ] Task 6: Wire actions, routes and the Factory sidebar group
 
-### Checkpoint: Streams and triggers
+### Checkpoint: Surfaces
 
-- [ ] SSE replays from Last-Event-ID
-- [ ] Duplicate webhook deliveries are ignored across restarts
+- [ ] All three routes render with real API data
+- [ ] Gate answer and cancel work by keyboard
 
 ### Phase 3: Closure
 
-- [ ] Task 7: Add the server entrypoint, ADR and full integration test
+- [ ] Task 7: Record the state ADR and complete final verification
 
 ### Checkpoint: Complete
 
-- [ ] All success criteria in `spec/SPEC-factory-server.md` are met
+- [ ] All success criteria in `spec/SPEC-factory-ui.md` are met
 - [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
-- [ ] Human review before the next module (`factory-ui`) starts
+- [ ] Human review before the outer loop (V2)
 
 ## Risks and Mitigations
 
-| Risk                            | Impact                           | Mitigation                                                |
-| ------------------------------- | -------------------------------- | --------------------------------------------------------- |
-| Secret leakage into logs/events | High — credential exposure       | Env-backed token, no payload logging, redacted errors     |
-| Replayed/hijacked webhooks      | High — duplicate or forged runs  | HMAC + delivered-id dedupe persisted before side effects  |
-| SSE reconnect gaps              | Medium — UI misses stage events  | `id: seq` and backfill from `Last-Event-ID`               |
-| Accidental `gh` side effects    | High — unwanted merge/close/push | argv allowlist; tests assert forbidden subcommands absent |
-| Express 5 ESM/route differences | Medium — broken handlers         | Verify against official API docs; integration tests       |
+| Risk | Impact | Mitigation |
+|---|---|---|
+| SSE re-render storm resets focus/caret | High — unusable forms | Batch with rAF; reuse existing focus/scroll preservation |
+| Token leakage through URL/localStorage | High — credential exposure | sessionStorage + SameSite cookie; tests assert absence |
+| New UI ignores design tokens | Medium — inconsistent look | CSS uses only existing tokens; design review in Task 7 |
+| Browser verification not automated | Medium — visual regressions | Run available browser tooling; state explicitly what was not run |
+| Route registration missed | Medium — 404 on new pages | Add route names, page map and sidebar entries together in Task 6 |
 
 ## Open Questions
 
-- `FACTORY_API_TOKEN` env token; ephemeral dev token printed once.
-- Loopback-only webhook simulator; external tunnel out of scope.
-- 60-second `gh issue list --label factory` polling; builder owns PR creation.
+- Cookie fallback in auth for SSE.
+- Factory sidebar group with gate-count badge.
+- Existing drawer overlay reused for run detail.
+- Offline shows retryable error, never fake data.
 
 ## Parallelization Opportunities
 
-Safe in parallel: Tasks 1, 2 and 6. Then Tasks 3 → 4 → 5 → 7 sequentially.
+Safe in parallel: Tasks 1, 2 and 3. Then Tasks 4 → 5 → 6 → 7 sequentially.

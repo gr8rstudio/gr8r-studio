@@ -1,227 +1,206 @@
-# Task list — factory-server (V1)
+# Task list — factory-ui (V1)
 
-Plan: `tasks/plan.md` · Spec: `spec/SPEC-factory-server.md`
+Plan: `tasks/plan.md` · Spec: `spec/SPEC-factory-ui.md`
 
 ---
 
-## Task 1: Add token and HMAC authentication
+## Task 1: Add the factory state reducer and UI test glob
 
-**Description:** Constant-time comparison helpers for the local API token and webhook HMAC
-signatures, plus Express middleware.
+**Description:** Pure helpers for factory state: event dedupe by seq, 500-event cap, gate detection,
+status filters, cycle-time calculation and error-state mapping. Include UI tests in `npm test`.
 
 **Acceptance criteria:**
-
-- [x] Missing, malformed or invalid tokens return 401 without side effects.
-- [x] HMAC verification uses `timingSafeEqual` and rejects bad signatures.
-- [x] No secret value appears in errors or logs.
+- [ ] `applyFactoryEvent(state, event)` ignores duplicates and out-of-order seq values.
+- [ ] Events are capped at 500 while `lastSeq` keeps increasing.
+- [ ] Gate detection, status filtering and cycle time are pure and testable without DOM.
 
 **Verification:**
-
-- [x] Tests pass: `node --test tests/unit/api/auth.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: assert an invalid token never reaches a route handler
+- [ ] Tests pass: `node --test tests/unit/ui/factory-state.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: inspect the reducer output for a sample gated run
 
 **Dependencies:** None
 
 **Files likely touched:**
+- `src/core/factory-state.js`
+- `tests/unit/ui/factory-state.test.js`
+- `package.json`
 
+**Estimated scope:** Small (3 files)
+
+---
+
+## Task 2: Add REST and SSE clients
+
+**Description:** `fetch` wrapper with token header and standard error mapping, plus an `EventSource`
+client that deduplicates by seq and batches notifications with `requestAnimationFrame`.
+
+**Acceptance criteria:**
+- [ ] API errors map to `{ code, message }` and never include the token.
+- [ ] SSE frames are parsed safely; `Last-Event-ID` is sent on reconnect by the browser.
+- [ ] Callbacks are batched to at most one per animation frame.
+
+**Verification:**
+- [ ] Tests pass: `node --test tests/unit/ui/clients.test.js` (RED first, injected fetch/EventSource)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: verify no token appears in URLs or DOM
+
+**Dependencies:** None
+
+**Files likely touched:**
+- `src/core/api.js`
+- `src/core/eventsource.js`
+- `tests/unit/ui/clients.test.js`
+
+**Estimated scope:** Small (3 files)
+
+---
+
+## Task 3: Wire the dev proxy and cookie auth fallback
+
+**Description:** Add `/api` proxy in Vite and accept the `factory_token` cookie in the server's auth
+middleware for SSE requests.
+
+**Acceptance criteria:**
+- [ ] Vite proxies `/api` and `/events` to `127.0.0.1:4317`.
+- [ ] `auth.requireToken` accepts the cookie in addition to the Bearer header, constant-time.
+- [ ] Missing/invalid cookie still returns 401.
+
+**Verification:**
+- [ ] Tests pass: `node --test tests/unit/api/auth-cookie.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: `npm run dev` + `npm run dev:factory` reach the API from the browser
+
+**Dependencies:** None
+
+**Files likely touched:**
+- `vite.config.js`
 - `server/api/auth.js`
-- `tests/unit/api/auth.test.js`
+- `tests/unit/api/auth-cookie.test.js`
 
-**Estimated scope:** Small (2 files)
-
----
-
-## Task 2: Format and backfill SSE frames
-
-**Description:** Build SSE frames from event-log records with ids and named event types, plus
-backfill by `Last-Event-ID`.
-
-**Acceptance criteria:**
-
-- [x] Frames include `id: <seq>`, `event: <type>` and `data: <json>`.
-- [x] An invalid `Last-Event-ID` is rejected; a valid one returns only later events.
-- [x] Keep-alive comments are generated on a fixed interval.
-
-**Verification:**
-
-- [x] Tests pass: `node --test tests/unit/api/sse.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: inspect a sample frame against MDN's format
-
-**Dependencies:** None
-
-**Files likely touched:**
-
-- `server/api/sse.js`
-- `tests/unit/api/sse.test.js`
-
-**Estimated scope:** Small (2 files)
-
----
-
-## Task 3: Build the Express app and runs API
-
-**Description:** Create the Express 5 app, mount health, blueprint and run routes with token auth,
-and add the `express` dependency.
-
-**Acceptance criteria:**
-
-- [x] `GET /api/health` and `GET /api/blueprint` respond; blueprint requires a token.
-- [x] `POST /api/runs`, `POST /api/runs/:id/answer` and `POST /api/runs/:id/cancel` work with a token.
-- [x] Errors use `{ error: { code, message } }`; bodies are capped at 1 MB.
-
-**Verification:**
-
-- [x] Tests pass: `node --test tests/integration/runs-api.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: curl the endpoints with and without the token
-
-**Dependencies:** Task 1
-
-**Files likely touched:**
-
-- `server/api/app.js`
-- `server/api/routes/runs.js`
-- `tests/integration/runs-api.test.js`
-- `package.json` / `package-lock.json`
-
-**Estimated scope:** Medium (4 files)
+**Estimated scope:** Small (3 files)
 
 ---
 
 ## Checkpoint: Foundations
 
-- [x] Unauthenticated mutations return 401
-- [x] Runs can be started, answered and cancelled over HTTP
+- [ ] Reducer deduplicates by seq and caps events at 500
+- [ ] API client surfaces errors; SSE client reconnects with Last-Event-ID
 
 ---
 
-## Task 4: Expose the SSE endpoint
+## Task 4: Build dashboard, runs list and blueprint pages
 
-**Description:** Mount `GET /api/events` with token auth, event replay and periodic keep-alive.
+**Description:** Three page modules and token-only CSS: dashboard with gate queue and KPI cards,
+filterable runs list, read-only blueprint viewer.
 
 **Acceptance criteria:**
-
-- [x] The response is `text/event-stream` with `id`, `event` and `data` fields.
-- [x] `Last-Event-ID` replays only later events.
-- [x] Closing the client removes the subscriber without errors.
-
-**Verification:**
-
-- [x] Tests pass: `node --test tests/integration/events-api.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: connect, emit an event, observe the frame
-
-**Dependencies:** Tasks 2, 3
-
-**Files likely touched:**
-
-- `server/api/routes/events.js`
-- `server/api/app.js`
-- `tests/integration/events-api.test.js`
-
-**Estimated scope:** Small (3 files)
-
----
-
-## Task 5: Ingest authenticated webhooks with dedupe
-
-**Description:** Mount `POST /api/webhooks/:source` with bearer + HMAC verification and dedupe keys
-persisted before side effects.
-
-**Acceptance criteria:**
-
-- [x] Bad token or bad HMAC is rejected before a run starts.
-- [x] A duplicate delivery id is ignored, including after an app restart.
-- [x] Payload text is passed to the run as quoted data, never as instructions.
+- [ ] Each page has loading, empty, error and success states.
+- [ ] KPI cards reuse `.stat`; lists reuse existing row patterns and `--gutter`.
+- [ ] Markup is escaped; status is paired with text and icons.
 
 **Verification:**
+- [ ] `npm run lint` and `npm run format:check` pass
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: render each page against the real API with no console errors
 
-- [x] Tests pass: `node --test tests/integration/webhooks-api.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: replay the same delivery id twice and assert one run
-
-**Dependencies:** Task 3
-
-**Files likely touched:**
-
-- `server/api/routes/webhooks.js`
-- `server/api/app.js`
-- `tests/integration/webhooks-api.test.js`
-
-**Estimated scope:** Small (3 files)
-
----
-
-## Task 6: Add the GitHub CLI adapter
-
-**Description:** Wrap `gh issue list/comment` and PR URL adoption via argv arrays; never merge,
-close or push.
-
-**Acceptance criteria:**
-
-- [x] Argv never contains `merge`, `push`, `close` or `danger` subcommands.
-- [x] Issue listing parses `--json` output; comments write the body to a temp file and pass it with
-      `--body-file <path>`.
-- [x] The runner is injectable for hermetic tests.
-
-**Verification:**
-
-- [x] Tests pass: `node --test tests/unit/api/github.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: `gh issue list --label factory --state open` works with current auth
-
-**Dependencies:** None (can run in parallel with Tasks 1 and 2)
+**Dependencies:** Tasks 1, 2, 3
 
 **Files likely touched:**
-
-- `server/api/github.js`
-- `tests/unit/api/github.test.js`
-
-**Estimated scope:** Small (2 files)
-
----
-
-## Checkpoint: Streams and triggers
-
-- [x] SSE replays from Last-Event-ID
-- [x] Duplicate webhook deliveries are ignored across restarts
-
----
-
-## Task 7: Add the server entrypoint, ADR and full integration test
-
-**Description:** Add `npm run dev:factory`, a loopback-only entrypoint with graceful shutdown,
-ADR-0005 and a full API integration test.
-
-**Acceptance criteria:**
-
-- [x] `npm run dev:factory` binds only `127.0.0.1` and exits cleanly on SIGTERM.
-- [x] ADR-0005 records the auth model and SSE replay decision.
-- [x] Full integration test covers start → gate answer → SSE event → webhook trigger.
-
-**Verification:**
-
-- [x] `npm test` green
-- [x] `npm run lint && npm run format:check && npm run build` green
-- [x] Manual: `npm run dev:factory` prints one dev token and serves `/api/health`
-
-**Dependencies:** Tasks 4, 5, 6
-
-**Files likely touched:**
-
-- `server/api/index.js`
-- `docs/adr/0005-factory-http-api.md`
-- `package.json`
-- `tests/integration/server.test.js`
+- `src/pages/factory.js`
+- `src/pages/factory-runs.js`
+- `src/pages/factory-blueprint.js`
+- `src/styles/pages/factory.css`
 
 **Estimated scope:** Medium (4 files)
 
 ---
 
+## Task 5: Build the run drawer with the gate form
+
+**Description:** Reuse the existing drawer overlay to show stage timeline, outputs, event log, gate
+approval form, cancel and PR link.
+
+**Acceptance criteria:**
+- [ ] Gate form validates approved/feedback before submit and keeps state on failure.
+- [ ] Cancel and gate actions use `data-a` handlers; focus returns to the opener.
+- [ ] Live stage updates do not reset the feedback textarea.
+
+**Verification:**
+- [ ] `npm run lint` and `npm run format:check` pass
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: approve a gate with keyboard only
+
+**Dependencies:** Task 4
+
+**Files likely touched:**
+- `src/overlays/factory-drawer.js`
+- `src/styles/pages/factory.css`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Task 6: Wire actions, routes and the Factory sidebar group
+
+**Description:** Register `A.factory*` handlers, new routes/icons/page map, the sidebar group with a
+gate-count badge, and import the actions module in `main.js`.
+
+**Acceptance criteria:**
+- [ ] Dashboard, runs and blueprint routes resolve with correct titles and breadcrumbs.
+- [ ] Sidebar shows the Factory group with the current gate count.
+- [ ] New run, answer, cancel, refresh and connect actions work with keyboard.
+
+**Verification:**
+- [ ] `npm run lint` and `npm run format:check` pass
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: tab through the factory surfaces and open/close the drawer
+
+**Dependencies:** Tasks 4, 5
+
+**Files likely touched:**
+- `src/actions/factory.js`
+- `src/shell/layout.js`
+- `src/shell/render.js`
+- `src/main.js`
+
+**Estimated scope:** Medium (4 files)
+
+---
+
+## Checkpoint: Surfaces
+
+- [ ] All three routes render with real API data
+- [ ] Gate answer and cancel work by keyboard
+
+---
+
+## Task 7: Record the state ADR and complete final verification
+
+**Description:** Write ADR-0006, run the full test/lint/format/build gate, and perform or explicitly
+record the browser checks at four breakpoints.
+
+**Acceptance criteria:**
+- [ ] ADR-0006 records why factory state is ephemeral and SSE is batched.
+- [ ] Full suite green; no generated factory state appears in `git status`.
+- [ ] Browser checks at 320/768/1024/1440 px are completed or explicitly reported as not run.
+
+**Verification:**
+- [ ] `npm test` green
+- [ ] `npm run lint && npm run format:check && npm run build` green
+- [ ] Manual: keyboard pass and console check in the available browser tooling
+
+**Dependencies:** Task 6
+
+**Files likely touched:**
+- `docs/adr/0006-factory-ui-state.md`
+
+**Estimated scope:** Small (1 file)
+
+---
+
 ## Checkpoint: Complete
 
-- [x] All success criteria in `spec/SPEC-factory-server.md` are met
-- [x] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
-- [ ] Human review before the next module (`factory-ui`) starts
+- [ ] All success criteria in `spec/SPEC-factory-ui.md` are met
+- [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
+- [ ] Human review before the outer loop (V2)
