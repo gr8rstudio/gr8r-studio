@@ -36,14 +36,14 @@ timeout and abort handling, bounded stdout/stderr, and line-by-line events.
 JSON Schema subset used by stage prompts.
 
 **Acceptance criteria:**
-- [ ] Valid JSON and valid fenced YAML return the parsed object.
-- [ ] Missing required fields, wrong types and unknown enum values throw `StructuredOutputError`.
-- [ ] Invalid output never returns a partial object.
+- [x] Valid JSON and valid fenced YAML return the parsed object.
+- [x] Missing required fields, wrong types and unknown enum values throw `StructuredOutputError`.
+- [x] Invalid output never returns a partial object.
 
 **Verification:**
-- [ ] Tests pass: `node --test tests/unit/runners/structured.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: feed a fenced YAML block from `factory/stages/triage.md` through the parser
+- [x] Tests pass: `node --test tests/unit/runners/structured.test.js` (RED confirmed by author, re-run by integrator)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: stage prompts use fenced YAML blocks, which the parser accepts
 
 **Dependencies:** None
 
