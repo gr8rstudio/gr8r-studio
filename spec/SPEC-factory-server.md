@@ -15,17 +15,17 @@ secret or untrusted payload text reaching an agent as instructions.
 
 ## API contract
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| GET | `/api/health` | none | Liveness and loaded config name |
-| GET | `/api/blueprint` | token | Read-only stages, workers and transitions |
-| GET | `/api/runs` | token | List runs |
-| GET | `/api/runs/:id` | token | One run with stages and gate |
-| POST | `/api/runs` | token | `{ request }` → `startRun` |
-| POST | `/api/runs/:id/answer` | token | `{ approved, feedback? }` → `answerGate` |
-| POST | `/api/runs/:id/cancel` | token | Cancel and clean up |
-| GET | `/api/events` | token | SSE stream; `Last-Event-ID` backfill |
-| POST | `/api/webhooks/:source` | bearer + HMAC | Trigger a run from a local monitor |
+| Method | Path                    | Auth          | Purpose                                   |
+| ------ | ----------------------- | ------------- | ----------------------------------------- |
+| GET    | `/api/health`           | none          | Liveness and loaded config name           |
+| GET    | `/api/blueprint`        | token         | Read-only stages, workers and transitions |
+| GET    | `/api/runs`             | token         | List runs                                 |
+| GET    | `/api/runs/:id`         | token         | One run with stages and gate              |
+| POST   | `/api/runs`             | token         | `{ request }` → `startRun`                |
+| POST   | `/api/runs/:id/answer`  | token         | `{ approved, feedback? }` → `answerGate`  |
+| POST   | `/api/runs/:id/cancel`  | token         | Cancel and clean up                       |
+| GET    | `/api/events`           | token         | SSE stream; `Last-Event-ID` backfill      |
+| POST   | `/api/webhooks/:source` | bearer + HMAC | Trigger a run from a local monitor        |
 
 SSE frames use `text/event-stream`, `id: <seq>`, `event: <event.type>`, `data: <json>` and a
 keep-alive comment every 15 seconds. Errors use a consistent JSON shape
