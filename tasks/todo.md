@@ -10,11 +10,13 @@ Plan: `tasks/plan.md` · Spec: `spec/SPEC-agent-runner.md`
 timeout and abort handling, bounded stdout/stderr, and line-by-line events.
 
 **Acceptance criteria:**
+
 - [x] Spawn uses an argv array and never a shell string.
 - [x] Timeout or abort kills the whole process group; no child survives.
 - [x] Output beyond the byte limit is truncated with an explicit marker.
 
 **Verification:**
+
 - [x] Tests pass: `node --test tests/unit/runners/process.test.js` (RED confirmed before implementation)
 - [x] Build succeeds: `npm run build`
 - [x] Manual: the timeout test asserts the spawned child's PID is gone after the kill
@@ -22,6 +24,7 @@ timeout and abort handling, bounded stdout/stderr, and line-by-line events.
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `server/runners/process.js`
 - `tests/unit/runners/process.test.js`
 - `tests/fixtures/runners/long-running.mjs`
@@ -36,11 +39,13 @@ timeout and abort handling, bounded stdout/stderr, and line-by-line events.
 JSON Schema subset used by stage prompts.
 
 **Acceptance criteria:**
+
 - [x] Valid JSON and valid fenced YAML return the parsed object.
 - [x] Missing required fields, wrong types and unknown enum values throw `StructuredOutputError`.
 - [x] Invalid output never returns a partial object.
 
 **Verification:**
+
 - [x] Tests pass: `node --test tests/unit/runners/structured.test.js` (RED confirmed by author, re-run by integrator)
 - [x] Build succeeds: `npm run build`
 - [x] Manual: stage prompts use fenced YAML blocks, which the parser accepts
@@ -48,6 +53,7 @@ JSON Schema subset used by stage prompts.
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `server/runners/structured.js`
 - `tests/unit/runners/structured.test.js`
 
@@ -61,18 +67,21 @@ JSON Schema subset used by stage prompts.
 counts and `costUsd: null` when no cost is reported.
 
 **Acceptance criteria:**
-- [ ] All three fixture shapes map to `{ inputTokens, outputTokens, cachedInputTokens, costUsd }`.
-- [ ] Missing cost becomes `null`; no price is inferred.
-- [ ] Streaming events keep a common `{ type, at, data }` shape.
+
+- [x] All three fixture shapes map to `{ inputTokens, outputTokens, cachedInputTokens, costUsd }`.
+- [x] Missing cost becomes `null`; no price is inferred.
+- [x] Streaming events keep a common `{ type, at, data }` shape.
 
 **Verification:**
-- [ ] Tests pass: `node --test tests/unit/runners/normalize.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: compare the three fixture mappings side by side
+
+- [x] Tests pass: `node --test tests/unit/runners/normalize.test.js` (RED confirmed by author, re-run by integrator)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: the three fixture mappings are asserted side by side in the test suite
 
 **Dependencies:** None
 
 **Files likely touched:**
+
 - `server/runners/normalize.js`
 - `tests/unit/runners/normalize.test.js`
 - `tests/fixtures/runners/opencode.json`
@@ -85,8 +94,8 @@ counts and `costUsd: null` when no cost is reported.
 
 ## Checkpoint: Foundation
 
-- [ ] Process leaks are impossible under timeout/abort (test asserts no child remains)
-- [ ] Structured output is never partially returned
+- [x] Process leaks are impossible under timeout/abort (test asserts no child remains)
+- [x] Structured output is never partially returned
 
 ---
 
@@ -96,12 +105,14 @@ counts and `costUsd: null` when no cost is reported.
 plus an availability doctor command.
 
 **Acceptance criteria:**
+
 - [ ] `createRunner('opencode')` returns an adapter with the shared `run()` shape.
 - [ ] argv includes `--format json`, optional `--model`/`--agent`, and no permission bypass when
       mode is `read`.
 - [ ] `doctor.js` reports availability/version without starting a session.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/unit/runners/opencode.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: `node server/runners/doctor.js` lists opencode as installed
@@ -109,6 +120,7 @@ plus an availability doctor command.
 **Dependencies:** Tasks 1, 2, 3
 
 **Files likely touched:**
+
 - `server/runners/index.js`
 - `server/runners/opencode.js`
 - `server/runners/doctor.js`
@@ -124,11 +136,13 @@ plus an availability doctor command.
 supplied, and fixture-based tests for argv and normalised output.
 
 **Acceptance criteria:**
+
 - [ ] Print mode is used; `--json-schema` is passed only with a schema.
 - [ ] `mode: 'read'` maps to restrictive tool flags; no permission-bypass flag appears.
 - [ ] Fixture output normalises to the shared result shape.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/unit/runners/claude.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: inspect `claude --help` to confirm documented flags
@@ -136,6 +150,7 @@ supplied, and fixture-based tests for argv and normalised output.
 **Dependencies:** Task 4 (can run in parallel with Task 6)
 
 **Files likely touched:**
+
 - `server/runners/claude.js`
 - `tests/unit/runners/claude.test.js`
 
@@ -149,11 +164,13 @@ supplied, and fixture-based tests for argv and normalised output.
 sandbox. Verification is fixture-only because the local binary is broken.
 
 **Acceptance criteria:**
+
 - [ ] JSONL events are parsed; final message and `turn.completed.usage` are captured.
 - [ ] `mode: 'read'` maps to the default read-only sandbox; no danger-full-access flag.
 - [ ] The broken-binary limitation is recorded in the ADR and doctor output.
 
 **Verification:**
+
 - [ ] Tests pass: `node --test tests/unit/runners/codex.test.js` (RED first)
 - [ ] Build succeeds: `npm run build`
 - [ ] Manual: confirm live Codex execution is blocked by the local binary error
@@ -161,6 +178,7 @@ sandbox. Verification is fixture-only because the local binary is broken.
 **Dependencies:** Task 4 (can run in parallel with Task 5)
 
 **Files likely touched:**
+
 - `server/runners/codex.js`
 - `tests/unit/runners/codex.test.js`
 
@@ -181,11 +199,13 @@ sandbox. Verification is fixture-only because the local binary is broken.
 that creates each adapter and exercises the shared contract with fixtures.
 
 **Acceptance criteria:**
+
 - [ ] ADR-0003 records the interface, argv-array rule, process-group rule and rejected alternatives.
 - [ ] `npm run runners:doctor` works and exits non-zero when no adapter is installed.
 - [ ] Integration test asserts all adapters expose `run()` and produce normalised results.
 
 **Verification:**
+
 - [ ] `npm test` green
 - [ ] `npm run lint && npm run format:check && npm run build` green
 - [ ] Manual: `npm run runners:doctor` output matches the ADR
@@ -193,6 +213,7 @@ that creates each adapter and exercises the shared contract with fixtures.
 **Dependencies:** Tasks 4, 5, 6
 
 **Files likely touched:**
+
 - `docs/adr/0003-agent-runner-interface.md`
 - `package.json`
 - `tests/integration/runners.test.js`

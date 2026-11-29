@@ -1,0 +1,17 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "duration_ms": 8421,
+  "duration_api_ms": 7310,
+  "num_turns": 3,
+  "result": "Triage stage implemented.",
+  "session_id": "6f1a2c3e-9b44-4a21-8f0d-2e7c5a1b9d33",
+  "total_cost_usd": 0.0184,
+  "usage": {
+    "input_tokens": 1200,
+    "output_tokens": 480,
+    "cache_creation_input_tokens": 300,
+    "cache_read_input_tokens": 900
+  }
+}

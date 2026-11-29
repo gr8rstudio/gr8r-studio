@@ -1,0 +1,16 @@
+{
+  "sessionID": "ses_01J9Z8Y7X6W5V4U3T2S1R0Q9P8",
+  "parts": [
+    {
+      "type": "text",
+      "text": "Triage stage implemented."
+    }
+  ],
+  "tokens": {
+    "input": 1500,
+    "output": 420,
+    "cacheRead": 640,
+    "cacheWrite": 60
+  },
+  "cost": 0.0125
+}

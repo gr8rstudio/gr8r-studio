@@ -1,0 +1,3 @@
+{"type":"thread.started","thread_id":"0199b4f2-9d2b-7c21-b0a8-1f2e3d4c5b67"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"Triage stage implemented."}}
+{"type":"turn.completed","usage":{"input_tokens":1580,"cached_input_tokens":640,"output_tokens":320,"reasoning_output_tokens":96}}
