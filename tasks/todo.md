@@ -1,222 +1,196 @@
-# Task list — agent-runner (V1)
+# Task list — orchestrator (V1)
 
-Plan: `tasks/plan.md` · Spec: `spec/SPEC-agent-runner.md`
+Plan: `tasks/plan.md` · Spec: `spec/SPEC-orchestrator.md`
 
 ---
 
-## Task 1: Spawn and control a CLI process safely
+## Task 1: Append and subscribe to a monotonic event log
 
-**Description:** Implement the shared process helper: argv-array spawn, detached process group,
-timeout and abort handling, bounded stdout/stderr, and line-by-line events.
+**Description:** Implement an append-only NDJSON log with monotonic sequence numbers and in-process
+subscription for future SSE consumers.
 
 **Acceptance criteria:**
-
-- [x] Spawn uses an argv array and never a shell string.
-- [x] Timeout or abort kills the whole process group; no child survives.
-- [x] Output beyond the byte limit is truncated with an explicit marker.
+- [ ] Each event has `schemaVersion`, `seq`, `at`, `runId`, `stageId`, `type`, `data`.
+- [ ] `seq` increases monotonically across restarts; reads return events in order.
+- [ ] Subscribers receive newly appended events without polling.
 
 **Verification:**
-
-- [x] Tests pass: `node --test tests/unit/runners/process.test.js` (RED confirmed before implementation)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: the timeout test asserts the spawned child's PID is gone after the kill
+- [ ] Tests pass: `node --test tests/unit/orchestrator/events.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: append events, reopen the log and confirm `seq` continues
 
 **Dependencies:** None
 
 **Files likely touched:**
-
-- `server/runners/process.js`
-- `tests/unit/runners/process.test.js`
-- `tests/fixtures/runners/long-running.mjs`
-
-**Estimated scope:** Small (3 files)
-
----
-
-## Task 2: Parse and validate structured output
-
-**Description:** Parse JSON or fenced YAML from agent text and validate it against the minimal
-JSON Schema subset used by stage prompts.
-
-**Acceptance criteria:**
-
-- [x] Valid JSON and valid fenced YAML return the parsed object.
-- [x] Missing required fields, wrong types and unknown enum values throw `StructuredOutputError`.
-- [x] Invalid output never returns a partial object.
-
-**Verification:**
-
-- [x] Tests pass: `node --test tests/unit/runners/structured.test.js` (RED confirmed by author, re-run by integrator)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: stage prompts use fenced YAML blocks, which the parser accepts
-
-**Dependencies:** None
-
-**Files likely touched:**
-
-- `server/runners/structured.js`
-- `tests/unit/runners/structured.test.js`
+- `server/orchestrator/events.js`
+- `tests/unit/orchestrator/events.test.js`
 
 **Estimated scope:** Small (2 files)
 
 ---
 
-## Task 3: Normalise usage and events
+## Task 2: Store runs and rebuild state from the log
 
-**Description:** Map each CLI's output metadata into the shared result shape, including token
-counts and `costUsd: null` when no cost is reported.
+**Description:** Hold run state in memory, write a derived snapshot atomically, and rebuild it from
+the event log when the snapshot is missing or stale.
 
 **Acceptance criteria:**
-
-- [x] All three fixture shapes map to `{ inputTokens, outputTokens, cachedInputTokens, costUsd }`.
-- [x] Missing cost becomes `null`; no price is inferred.
-- [x] Streaming events keep a common `{ type, at, data }` shape.
+- [ ] Snapshot writes are atomic (temp file + rename) and include `lastSeq`.
+- [ ] Deleting or truncating the snapshot still rebuilds identical run state from the log.
+- [ ] Only the orchestrator mutates run state.
 
 **Verification:**
+- [ ] Tests pass: `node --test tests/unit/orchestrator/store.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: simulate a crash by removing the snapshot and reloading
 
-- [x] Tests pass: `node --test tests/unit/runners/normalize.test.js` (RED confirmed by author, re-run by integrator)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: the three fixture mappings are asserted side by side in the test suite
+**Dependencies:** Task 1
+
+**Files likely touched:**
+- `server/orchestrator/store.js`
+- `tests/unit/orchestrator/store.test.js`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Task 3: Manage per-run git worktrees
+
+**Description:** Create and remove isolated worktrees using stable git commands and run-scoped branch
+names, with serialised operations.
+
+**Acceptance criteria:**
+- [ ] `addWorktree()` creates branch `factory/<runId>/<slug>` from the configured default branch.
+- [ ] Concurrent additions to the same repository do not collide.
+- [ ] `removeWorktree()` removes the worktree; cancel does not leave stale entries.
+
+**Verification:**
+- [ ] Tests pass: `node --test tests/unit/orchestrator/worktree.test.js` (RED first, temp git repo)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: `git worktree list --porcelain` shows no leftovers after the test
 
 **Dependencies:** None
 
 **Files likely touched:**
+- `server/orchestrator/worktree.js`
+- `tests/unit/orchestrator/worktree.test.js`
 
-- `server/runners/normalize.js`
-- `tests/unit/runners/normalize.test.js`
-- `tests/fixtures/runners/opencode.json`
-- `tests/fixtures/runners/claude.json`
-- `tests/fixtures/runners/codex.jsonl`
-
-**Estimated scope:** Medium (5 files)
+**Estimated scope:** Small (2 files)
 
 ---
 
-## Checkpoint: Foundation
+## Task 4: Enforce gates and the concurrency queue
 
-- [x] Process leaks are impossible under timeout/abort (test asserts no child remains)
-- [x] Structured output is never partially returned
-
----
-
-## Task 4: Add the runner registry, opencode adapter and doctor
-
-**Description:** Register adapters behind `createRunner(name)` and add `opencode run --format json`
-plus an availability doctor command.
+**Description:** Represent human gates and a concurrency-limited queue that releases slots while a
+run waits for approval.
 
 **Acceptance criteria:**
-
-- [x] `createRunner('opencode')` returns an adapter with the shared `run()` shape.
-- [x] argv includes `--format json`, optional `--model`/`--agent`, and no permission bypass when
-      mode is `read`.
-- [x] `doctor.js` reports availability/version without starting a session.
+- [ ] Gate answers are `{ approved, feedback }`; invalid answers are rejected.
+- [ ] A run awaiting a gate does not occupy a concurrency slot.
+- [ ] Queued runs start in submission order when a slot frees.
 
 **Verification:**
+- [ ] Tests pass: `node --test tests/unit/orchestrator/gates.test.js` and `queue.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: trace a queue with two running and one gated run
 
-- [x] Tests pass: `node --test tests/unit/runners/opencode.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: `node server/runners/doctor.js` lists opencode as installed
-
-**Dependencies:** Tasks 1, 2, 3
+**Dependencies:** None
 
 **Files likely touched:**
-
-- `server/runners/index.js`
-- `server/runners/opencode.js`
-- `server/runners/doctor.js`
-- `tests/unit/runners/opencode.test.js`
+- `server/orchestrator/gates.js`
+- `server/orchestrator/queue.js`
+- `tests/unit/orchestrator/gates.test.js`
+- `tests/unit/orchestrator/queue.test.js`
 
 **Estimated scope:** Medium (4 files)
 
 ---
 
-## Task 5: Add the Claude adapter
+## Checkpoint: Foundations
 
-**Description:** Implement `claude -p --output-format json` with `--json-schema` when a schema is
-supplied, and fixture-based tests for argv and normalised output.
+- [ ] Snapshot rebuild from the log matches live state
+- [ ] Worktrees are unique and removed on cancel
+
+---
+
+## Task 5: Execute blueprint stages through the runner
+
+**Description:** Build each stage prompt from config plus prior structured outputs, call the runner,
+validate its output, and apply `nextStage()` to advance the blueprint.
 
 **Acceptance criteria:**
-
-- [x] Print mode is used; `--json-schema` is passed only with a schema.
-- [x] `mode: 'read'` maps to restrictive tool flags; no permission-bypass flag appears.
-- [x] Fixture output normalises to the shared result shape.
+- [ ] Stage prompts include prior stage outputs and the original request as structured data.
+- [ ] Structured output is validated against the stage's declared fields.
+- [ ] `nextStage()` routing controls transitions, including the spec self-loop.
 
 **Verification:**
+- [ ] Tests pass: `node --test tests/unit/orchestrator/engine.test.js` (RED first, fake runner)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: walk the three triage branches with fake outputs
 
-- [x] Tests pass: `node --test tests/unit/runners/claude.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: inspect `claude --help` to confirm documented flags
-
-**Dependencies:** Task 4 (can run in parallel with Task 6)
+**Dependencies:** Tasks 1, 2, 3, 4
 
 **Files likely touched:**
-
-- `server/runners/claude.js`
-- `tests/unit/runners/claude.test.js`
+- `server/orchestrator/engine.js`
+- `tests/unit/orchestrator/engine.test.js`
 
 **Estimated scope:** Small (2 files)
 
 ---
 
-## Task 6: Add the Codex adapter
+## Task 6: Add the Factory facade with cancellation
 
-**Description:** Implement `codex exec --json` with `--output-schema` and `workspace-write`
-sandbox. Verification is fixture-only because the local binary is broken.
+**Description:** Expose `startRun`, `answerGate`, `getRun`, `listRuns`, `cancel` and `subscribe`, wiring
+engine, queue, gates, worktrees and event log together.
 
 **Acceptance criteria:**
-
-- [x] JSONL events are parsed; final message and `turn.completed.usage` are captured.
-- [x] `mode: 'read'` maps to the default read-only sandbox; no danger-full-access flag.
-- [x] The broken-binary limitation is recorded in the ADR and doctor output.
+- [ ] `startRun()` queues a run and returns its id and initial state.
+- [ ] `answerGate()` resumes a gated run; `cancel()` aborts the runner and removes the worktree.
+- [ ] No facade method can merge, push or deploy.
 
 **Verification:**
+- [ ] Tests pass: `node --test tests/unit/orchestrator/factory.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: cancel a fake run and confirm the worktree is gone
 
-- [x] Tests pass: `node --test tests/unit/runners/codex.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: confirm live Codex execution is blocked by the local binary error
-
-**Dependencies:** Task 4 (can run in parallel with Task 5)
+**Dependencies:** Task 5
 
 **Files likely touched:**
-
-- `server/runners/codex.js`
-- `tests/unit/runners/codex.test.js`
+- `server/orchestrator/index.js`
+- `tests/unit/orchestrator/factory.test.js`
 
 **Estimated scope:** Small (2 files)
 
 ---
 
-## Checkpoint: Adapters
+## Checkpoint: Execution
 
-- [x] All three adapters return the same result shape from fixtures
-- [x] No shell strings or permission-bypass flags in any argv
+- [ ] A fake-runner run reaches `handoff` with one event per transition
+- [ ] Gate waits do not consume a concurrency slot
 
 ---
 
-## Task 7: Record the interface ADR and verify integration
+## Task 7: Add the full-loop integration test and persistence ADR
 
-**Description:** Write ADR-0003, add the `runners:doctor` npm script, and run an integration test
-that creates each adapter and exercises the shared contract with fixtures.
+**Description:** Drive a complete run with a fake runner, assert event order and gate behaviour, and
+record the persistence/worktree decisions in ADR-0004.
 
 **Acceptance criteria:**
-
-- [x] ADR-0003 records the interface, argv-array rule, process-group rule and rejected alternatives.
-- [x] `npm run runners:doctor` works and exits non-zero when no adapter is installed.
-- [x] Integration test asserts all adapters expose `run()` and produce normalised results.
+- [ ] Full loop `triage → spec(gate) → implement → review → handoff → end` is asserted.
+- [ ] ADR-0004 records event-log-as-source-of-truth and worktree lifecycle.
+- [ ] `state/` is gitignored and `npm test` includes the integration test.
 
 **Verification:**
+- [ ] `npm test` green
+- [ ] `npm run lint && npm run format:check && npm run build` green
+- [ ] Manual: `git status` shows no generated state files
 
-- [x] `npm test` green
-- [x] `npm run lint && npm run format:check && npm run build` green
-- [x] Manual: `npm run runners:doctor` output matches the ADR
-
-**Dependencies:** Tasks 4, 5, 6
+**Dependencies:** Task 6
 
 **Files likely touched:**
-
-- `docs/adr/0003-agent-runner-interface.md`
-- `package.json`
-- `tests/integration/runners.test.js`
+- `tests/integration/full-loop.test.js`
+- `docs/adr/0004-orchestrator-persistence.md`
+- `.gitignore`
 
 **Estimated scope:** Small (3 files)
 
@@ -224,6 +198,6 @@ that creates each adapter and exercises the shared contract with fixtures.
 
 ## Checkpoint: Complete
 
-- [x] All success criteria in `spec/SPEC-agent-runner.md` are met
-- [x] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
-- [ ] Human review before the next module (`orchestrator`) starts
+- [ ] All success criteria in `spec/SPEC-orchestrator.md` are met
+- [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
+- [ ] Human review before the next module (`factory-server`) starts
