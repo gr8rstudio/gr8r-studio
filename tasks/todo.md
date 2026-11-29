@@ -1,118 +1,81 @@
-# Task list — orchestrator (V1)
+# Task list — factory-server (V1)
 
-Plan: `tasks/plan.md` · Spec: `spec/SPEC-orchestrator.md`
+Plan: `tasks/plan.md` · Spec: `spec/SPEC-factory-server.md`
 
 ---
 
-## Task 1: Append and subscribe to a monotonic event log
+## Task 1: Add token and HMAC authentication
 
-**Description:** Implement an append-only NDJSON log with monotonic sequence numbers and in-process
-subscription for future SSE consumers.
+**Description:** Constant-time comparison helpers for the local API token and webhook HMAC
+signatures, plus Express middleware.
 
 **Acceptance criteria:**
-
-- [x] Each event has `schemaVersion`, `seq`, `at`, `runId`, `stageId`, `type`, `data`.
-- [x] `seq` increases monotonically across restarts; reads return events in order.
-- [x] Subscribers receive newly appended events without polling.
+- [ ] Missing, malformed or invalid tokens return 401 without side effects.
+- [ ] HMAC verification uses `timingSafeEqual` and rejects bad signatures.
+- [ ] No secret value appears in errors or logs.
 
 **Verification:**
-
-- [x] Tests pass: `node --test tests/unit/orchestrator/events.test.js` (RED confirmed before implementation)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: the reopen test confirms `seq` continues at 2
+- [ ] Tests pass: `node --test tests/unit/api/auth.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: assert an invalid token never reaches a route handler
 
 **Dependencies:** None
 
 **Files likely touched:**
-
-- `server/orchestrator/events.js`
-- `tests/unit/orchestrator/events.test.js`
+- `server/api/auth.js`
+- `tests/unit/api/auth.test.js`
 
 **Estimated scope:** Small (2 files)
 
 ---
 
-## Task 2: Store runs and rebuild state from the log
+## Task 2: Format and backfill SSE frames
 
-**Description:** Hold run state in memory, write a derived snapshot atomically, and rebuild it from
-the event log when the snapshot is missing or stale.
+**Description:** Build SSE frames from event-log records with ids and named event types, plus
+backfill by `Last-Event-ID`.
 
 **Acceptance criteria:**
-
-- [x] Snapshot writes are atomic (temp file + rename) and include `lastSeq`.
-- [x] Deleting or truncating the snapshot still rebuilds identical run state from the log.
-- [x] Only the orchestrator mutates run state.
+- [ ] Frames include `id: <seq>`, `event: <type>` and `data: <json>`.
+- [ ] An invalid `Last-Event-ID` is rejected; a valid one returns only later events.
+- [ ] Keep-alive comments are generated on a fixed interval.
 
 **Verification:**
+- [ ] Tests pass: `node --test tests/unit/api/sse.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: inspect a sample frame against MDN's format
 
-- [x] Tests pass: `node --test tests/unit/orchestrator/store.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: simulate a crash by removing the snapshot and reloading
+**Dependencies:** None
+
+**Files likely touched:**
+- `server/api/sse.js`
+- `tests/unit/api/sse.test.js`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Task 3: Build the Express app and runs API
+
+**Description:** Create the Express 5 app, mount health, blueprint and run routes with token auth,
+and add the `express` dependency.
+
+**Acceptance criteria:**
+- [ ] `GET /api/health` and `GET /api/blueprint` respond; blueprint requires a token.
+- [ ] `POST /api/runs`, `POST /api/runs/:id/answer` and `POST /api/runs/:id/cancel` work with a token.
+- [ ] Errors use `{ error: { code, message } }`; bodies are capped at 1 MB.
+
+**Verification:**
+- [ ] Tests pass: `node --test tests/integration/runs-api.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: curl the endpoints with and without the token
 
 **Dependencies:** Task 1
 
 **Files likely touched:**
-
-- `server/orchestrator/store.js`
-- `tests/unit/orchestrator/store.test.js`
-
-**Estimated scope:** Small (2 files)
-
----
-
-## Task 3: Manage per-run git worktrees
-
-**Description:** Create and remove isolated worktrees using stable git commands and run-scoped branch
-names, with serialised operations.
-
-**Acceptance criteria:**
-
-- [x] `addWorktree()` creates branch `factory/<runId>/<slug>` from the configured default branch.
-- [x] Concurrent additions to the same repository do not collide.
-- [x] `removeWorktree()` removes the worktree; cancel does not leave stale entries.
-
-**Verification:**
-
-- [x] Tests pass: `node --test tests/unit/orchestrator/worktree.test.js` (RED first, temp git repo)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: `git worktree list --porcelain` shows no leftovers after the test
-
-**Dependencies:** None
-
-**Files likely touched:**
-
-- `server/orchestrator/worktree.js`
-- `tests/unit/orchestrator/worktree.test.js`
-
-**Estimated scope:** Small (2 files)
-
----
-
-## Task 4: Enforce gates and the concurrency queue
-
-**Description:** Represent human gates and a concurrency-limited queue that releases slots while a
-run waits for approval.
-
-**Acceptance criteria:**
-
-- [x] Gate answers are `{ approved, feedback }`; invalid answers are rejected.
-- [x] A run awaiting a gate does not occupy a concurrency slot.
-- [x] Queued runs start in submission order when a slot frees.
-
-**Verification:**
-
-- [x] Tests pass: `node --test tests/unit/orchestrator/gates.test.js` and `queue.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: trace a queue with two running and one gated run
-
-**Dependencies:** None
-
-**Files likely touched:**
-
-- `server/orchestrator/gates.js`
-- `server/orchestrator/queue.js`
-- `tests/unit/orchestrator/gates.test.js`
-- `tests/unit/orchestrator/queue.test.js`
+- `server/api/app.js`
+- `server/api/routes/runs.js`
+- `tests/integration/runs-api.test.js`
+- `package.json` / `package-lock.json`
 
 **Estimated scope:** Medium (4 files)
 
@@ -120,105 +83,123 @@ run waits for approval.
 
 ## Checkpoint: Foundations
 
-- [x] Snapshot rebuild from the log matches live state
-- [x] Worktrees are unique and removed on cancel
+- [ ] Unauthenticated mutations return 401
+- [ ] Runs can be started, answered and cancelled over HTTP
 
 ---
 
-## Task 5: Execute blueprint stages through the runner
+## Task 4: Expose the SSE endpoint
 
-**Description:** Build each stage prompt from config plus prior structured outputs, call the runner,
-validate its output, and apply `nextStage()` to advance the blueprint.
+**Description:** Mount `GET /api/events` with token auth, event replay and periodic keep-alive.
 
 **Acceptance criteria:**
-
-- [x] Stage prompts include prior stage outputs and the original request as structured data.
-- [x] Structured output is validated against the stage's declared fields.
-- [x] `nextStage()` routing controls transitions, including the spec self-loop.
-
-**Verification:**
-
-- [x] Tests pass: `node --test tests/unit/orchestrator/engine.test.js` (RED first, fake runner)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: walk the three triage branches with fake outputs
-
-**Dependencies:** Tasks 1, 2, 3, 4
-
-**Files likely touched:**
-
-- `server/orchestrator/engine.js`
-- `tests/unit/orchestrator/engine.test.js`
-
-**Estimated scope:** Small (2 files)
-
----
-
-## Task 6: Add the Factory facade with cancellation
-
-**Description:** Expose `startRun`, `answerGate`, `getRun`, `listRuns`, `cancel` and `subscribe`, wiring
-engine, queue, gates, worktrees and event log together.
-
-**Acceptance criteria:**
-
-- [x] `startRun()` queues a run and returns its id and initial state.
-- [x] `answerGate()` resumes a gated run; `cancel()` aborts the runner and removes the worktree.
-- [x] No facade method can merge, push or deploy.
+- [ ] The response is `text/event-stream` with `id`, `event` and `data` fields.
+- [ ] `Last-Event-ID` replays only later events.
+- [ ] Closing the client removes the subscriber without errors.
 
 **Verification:**
+- [ ] Tests pass: `node --test tests/integration/events-api.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: connect, emit an event, observe the frame
 
-- [x] Tests pass: `node --test tests/unit/orchestrator/factory.test.js` (RED first)
-- [x] Build succeeds: `npm run build`
-- [x] Manual: cancel a fake run and confirm the worktree is gone
-
-**Dependencies:** Task 5
-
-**Files likely touched:**
-
-- `server/orchestrator/index.js`
-- `tests/unit/orchestrator/factory.test.js`
-
-**Estimated scope:** Small (2 files)
-
----
-
-## Checkpoint: Execution
-
-- [x] A fake-runner run reaches `handoff` with one event per transition
-- [x] Gate waits do not consume a concurrency slot
-
----
-
-## Task 7: Add the full-loop integration test and persistence ADR
-
-**Description:** Drive a complete run with a fake runner, assert event order and gate behaviour, and
-record the persistence/worktree decisions in ADR-0004.
-
-**Acceptance criteria:**
-
-- [x] Full loop `triage → spec(gate) → implement → review → handoff → end` is asserted.
-- [x] ADR-0004 records event-log-as-source-of-truth and worktree lifecycle.
-- [x] `state/` is gitignored and `npm test` includes the integration test.
-
-**Verification:**
-
-- [x] `npm test` green
-- [x] `npm run lint && npm run format:check && npm run build` green
-- [x] Manual: `git status` shows no generated state files
-
-**Dependencies:** Task 6
+**Dependencies:** Tasks 2, 3
 
 **Files likely touched:**
-
-- `tests/integration/full-loop.test.js`
-- `docs/adr/0004-orchestrator-persistence.md`
-- `.gitignore`
+- `server/api/routes/events.js`
+- `server/api/app.js`
+- `tests/integration/events-api.test.js`
 
 **Estimated scope:** Small (3 files)
 
 ---
 
+## Task 5: Ingest authenticated webhooks with dedupe
+
+**Description:** Mount `POST /api/webhooks/:source` with bearer + HMAC verification and dedupe keys
+persisted before side effects.
+
+**Acceptance criteria:**
+- [ ] Bad token or bad HMAC is rejected before a run starts.
+- [ ] A duplicate delivery id is ignored, including after an app restart.
+- [ ] Payload text is passed to the run as quoted data, never as instructions.
+
+**Verification:**
+- [ ] Tests pass: `node --test tests/integration/webhooks-api.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: replay the same delivery id twice and assert one run
+
+**Dependencies:** Task 3
+
+**Files likely touched:**
+- `server/api/routes/webhooks.js`
+- `server/api/app.js`
+- `tests/integration/webhooks-api.test.js`
+
+**Estimated scope:** Small (3 files)
+
+---
+
+## Task 6: Add the GitHub CLI adapter
+
+**Description:** Wrap `gh issue list/comment` and PR URL adoption via argv arrays; never merge,
+close or push.
+
+**Acceptance criteria:**
+- [ ] Argv never contains `merge`, `push`, `close` or `danger` subcommands.
+- [ ] Issue listing parses `--json` output; comments use `--body-file -` via stdin.
+- [ ] The runner is injectable for hermetic tests.
+
+**Verification:**
+- [ ] Tests pass: `node --test tests/unit/api/github.test.js` (RED first)
+- [ ] Build succeeds: `npm run build`
+- [ ] Manual: `gh issue list --label factory --state open` works with current auth
+
+**Dependencies:** None (can run in parallel with Tasks 1 and 2)
+
+**Files likely touched:**
+- `server/api/github.js`
+- `tests/unit/api/github.test.js`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Checkpoint: Streams and triggers
+
+- [ ] SSE replays from Last-Event-ID
+- [ ] Duplicate webhook deliveries are ignored across restarts
+
+---
+
+## Task 7: Add the server entrypoint, ADR and full integration test
+
+**Description:** Add `npm run dev:factory`, a loopback-only entrypoint with graceful shutdown,
+ADR-0005 and a full API integration test.
+
+**Acceptance criteria:**
+- [ ] `npm run dev:factory` binds only `127.0.0.1` and exits cleanly on SIGTERM.
+- [ ] ADR-0005 records the auth model and SSE replay decision.
+- [ ] Full integration test covers start → gate answer → SSE event → webhook trigger.
+
+**Verification:**
+- [ ] `npm test` green
+- [ ] `npm run lint && npm run format:check && npm run build` green
+- [ ] Manual: `npm run dev:factory` prints one dev token and serves `/api/health`
+
+**Dependencies:** Tasks 4, 5, 6
+
+**Files likely touched:**
+- `server/api/index.js`
+- `docs/adr/0005-factory-http-api.md`
+- `package.json`
+- `tests/integration/server.test.js`
+
+**Estimated scope:** Medium (4 files)
+
+---
+
 ## Checkpoint: Complete
 
-- [x] All success criteria in `spec/SPEC-orchestrator.md` are met
-- [x] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
-- [ ] Human review before the next module (`factory-server`) starts
+- [ ] All success criteria in `spec/SPEC-factory-server.md` are met
+- [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
+- [ ] Human review before the next module (`factory-ui`) starts

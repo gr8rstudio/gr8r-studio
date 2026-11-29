@@ -1,89 +1,88 @@
-# Implementation Plan: orchestrator (V1)
+# Implementation Plan: factory-server (V1)
 
-Source spec: `spec/SPEC-orchestrator.md`
-Previous module plan: `tasks/plan-agent-runner.md` (complete, archived)
+Source spec: `spec/SPEC-factory-server.md`
+Previous module plan: `tasks/plan-orchestrator.md` (complete, archived)
 
 ## Overview
 
-Build the component that owns a run end to end: create an isolated git worktree, execute blueprint
-stages through `agent-runner`, enforce the spec gate, limit concurrency, and persist an append-only
-event log with an atomically rebuilt snapshot. HTTP/SSE, UI and GitHub automation come later.
+Add a small Express 5 service bound to `127.0.0.1` that exposes the orchestrator over REST and SSE,
+ingests authenticated webhooks with persisted dedupe, and wraps the `gh` CLI for issue/PR work. The
+UI consumes this contract in the next module.
 
 ## Architecture Decisions
 
-- The NDJSON event log is the source of truth; the JSON snapshot is a derived cache with `lastSeq`.
-- One worktree per run, branch `factory/<runId>/<slug>`; worktree operations are serialised.
-- The orchestrator is the only component allowed to create/remove worktrees.
-- Gates release their concurrency slot while waiting for a human answer.
-- All external commands use argv arrays; no merge, push, deploy or force-remove without an explicit
-  recorded flag.
-- The stage engine depends only on the validated config model and the `AgentRunner` interface, so
-  fake runners suffice for tests.
+- Express 5 only; no supertest, no new runtime dependency beyond Express (approved in ADR-0002).
+- Token auth for mutations and SSE; bearer + HMAC for webhooks; all comparisons constant-time.
+- SSE frames use the event log's `seq` as `id` and replay from `Last-Event-ID`.
+- Webhook dedupe keys are persisted in the event log before any side effect, so they survive
+  restarts.
+- Route handlers are thin: validate → call facade → serialise. `gh` calls use argv arrays.
 
 ## Dependency Graph
 
 ```text
-Task 1: event log ──→ Task 2: run store/snapshot ─┐
-Task 3: worktree lifecycle ────────────────────────┼── Task 5: stage engine
-Task 4: gates + queue ─────────────────────────────┘        │
-                                                          Task 6: factory facade
-                                                                  │
-                                                          Task 7: integration + ADR
+Task 1: auth ─────────────┐
+Task 2: SSE formatting ───┼── Task 3: app + runs routes
+Task 6: gh adapter ───────┘            │
+                              Task 4: SSE route
+                                        │
+                              Task 5: webhooks route
+                                        │
+                              Task 7: entrypoint + ADR + integration
 ```
 
-Tasks 1, 3 and 4 are independent; Task 2 follows Task 1. Tasks 5, 6 and 7 are sequential.
+Tasks 1, 2 and 6 are independent. Tasks 3 → 4 → 5 → 7 are sequential.
 
 ## Task List
 
 ### Phase 1: Foundations
 
-- [ ] Task 1: Append and subscribe to a monotonic event log
-- [ ] Task 2: Store runs and rebuild state from the log
-- [ ] Task 3: Manage per-run git worktrees
-- [ ] Task 4: Enforce gates and the concurrency queue
+- [ ] Task 1: Add token and HMAC authentication
+- [ ] Task 2: Format and backfill SSE frames
+- [ ] Task 3: Build the Express app and runs API
 
 ### Checkpoint: Foundations
 
-- [ ] Snapshot rebuild from the log matches live state
-- [ ] Worktrees are unique and removed on cancel
+- [ ] Unauthenticated mutations return 401
+- [ ] Runs can be started, answered and cancelled over HTTP
 
-### Phase 2: Execution
+### Phase 2: Streams and triggers
 
-- [ ] Task 5: Execute blueprint stages through the runner
-- [ ] Task 6: Add the Factory facade with cancellation
+- [ ] Task 4: Expose the SSE endpoint
+- [ ] Task 5: Ingest authenticated webhooks with dedupe
+- [ ] Task 6: Add the GitHub CLI adapter
 
-### Checkpoint: Execution
+### Checkpoint: Streams and triggers
 
-- [ ] A fake-runner run reaches `handoff` with one event per transition
-- [ ] Gate waits do not consume a concurrency slot
+- [ ] SSE replays from Last-Event-ID
+- [ ] Duplicate webhook deliveries are ignored across restarts
 
 ### Phase 3: Closure
 
-- [ ] Task 7: Add the full-loop integration test and persistence ADR
+- [ ] Task 7: Add the server entrypoint, ADR and full integration test
 
 ### Checkpoint: Complete
 
-- [ ] All success criteria in `spec/SPEC-orchestrator.md` are met
+- [ ] All success criteria in `spec/SPEC-factory-server.md` are met
 - [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
-- [ ] Human review before the next module (`factory-server`) starts
+- [ ] Human review before the next module (`factory-ui`) starts
 
 ## Risks and Mitigations
 
-| Risk                                         | Impact                          | Mitigation                                                       |
-| -------------------------------------------- | ------------------------------- | ---------------------------------------------------------------- |
-| Worktree collisions between parallel runs    | High — wrong branch checked out | Run-scoped branch names + serialised add/remove                  |
-| Event log and snapshot diverge after a crash | High — replay gives wrong state | Log is source of truth; atomic snapshot; rebuild test            |
-| Gate occupies a concurrency slot forever     | Medium — queue stalls           | Queue releases slot on `awaiting_gate`; regression test          |
-| No real scratch repository                   | Medium — no live run possible   | Tests use temporary git repos; live run needs user path          |
-| Accidental merge/push from a stage           | High — violates human gate      | No such command in code; test asserts construction never happens |
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Secret leakage into logs/events | High — credential exposure | Env-backed token, no payload logging, redacted errors |
+| Replayed/hijacked webhooks | High — duplicate or forged runs | HMAC + delivered-id dedupe persisted before side effects |
+| SSE reconnect gaps | Medium — UI misses stage events | `id: seq` and backfill from `Last-Event-ID` |
+| Accidental `gh` side effects | High — unwanted merge/close/push | argv allowlist; tests assert forbidden subcommands absent |
+| Express 5 ESM/route differences | Medium — broken handlers | Verify against official API docs; integration tests |
 
 ## Open Questions
 
-- Real scratch repo path must be supplied before a live run; tests are self-contained.
-- Gate answers are `{ approved, feedback }`.
-- Runs end at PR handoff; humans merge outside the factory.
+- `FACTORY_API_TOKEN` env token; ephemeral dev token printed once.
+- Loopback-only webhook simulator; external tunnel out of scope.
+- 60-second `gh issue list --label factory` polling; builder owns PR creation.
 
 ## Parallelization Opportunities
 
-Safe in parallel: Tasks 1, 3 and 4 (distinct files and interfaces). Task 2 follows Task 1.
-Tasks 5 → 6 → 7 are sequential.
+Safe in parallel: Tasks 1, 2 and 6. Then Tasks 3 → 4 → 5 → 7 sequentially.
