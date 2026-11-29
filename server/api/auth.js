@@ -8,6 +8,22 @@ export function safeEqual(left, right) {
   return timingSafeEqual(a, b);
 }
 
+/** Reads one named cookie from a Cookie header, decoding its percent-encoded value safely. */
+export function readCookie(header, name) {
+  if (typeof header !== 'string' || typeof name !== 'string' || !name) return null;
+  for (const pair of header.split(';')) {
+    const separator = pair.indexOf('=');
+    if (separator === -1 || pair.slice(0, separator).trim() !== name) continue;
+    const raw = pair.slice(separator + 1).trim();
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  }
+  return null;
+}
+
 /** Bearer token for the local API and HMAC signatures for webhook sources. */
 export function createAuth({ token, webhookSecrets = {} } = {}) {
   function sign(source, payload) {
@@ -24,7 +40,8 @@ export function createAuth({ token, webhookSecrets = {} } = {}) {
 
   function requireToken(req, res, next) {
     const header = req.headers?.authorization || '';
-    const provided = header.startsWith('Bearer ') ? header.slice(7) : null;
+    const bearer = header.startsWith('Bearer ') ? header.slice(7) : null;
+    const provided = bearer ?? readCookie(req.headers?.cookie, 'factory_token');
     if (!token || !provided || !safeEqual(provided, token)) {
       return res.status(401).json({ error: { code: 'unauthorized', message: 'invalid or missing token' } });
     }

@@ -62,7 +62,7 @@ client that deduplicates by seq and batches notifications with `requestAnimation
 middleware for SSE requests.
 
 **Acceptance criteria:**
-- [ ] Vite proxies `/api` and `/events` to `127.0.0.1:4317`.
+- [ ] Vite proxies the `/api` prefix (including `/api/events`) to `127.0.0.1:4317`.
 - [ ] `auth.requireToken` accepts the cookie in addition to the Bearer header, constant-time.
 - [ ] Missing/invalid cookie still returns 401.
 
