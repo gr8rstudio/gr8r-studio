@@ -9,7 +9,9 @@ function buildArgs(request) {
     throw new TypeError('prompt must be a non-empty string');
   }
 
-  const argv = ['opencode', 'run', '--format', 'json'];
+  // --standalone keeps a private server scoped to this worktree instead of the
+  // shared user-wide service, which can resolve the wrong project root.
+  const argv = ['opencode', 'run', '--format', 'json', '--standalone'];
   if (model) argv.push('--model', String(model));
   // Worker personas live in stage prompts; OpenCode has no registered agent named "builder".
   if (session) argv.push('--session', String(session));

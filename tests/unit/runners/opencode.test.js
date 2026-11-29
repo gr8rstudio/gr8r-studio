@@ -40,7 +40,7 @@ describe('createOpencodeRunner argv', () => {
     const result = await createOpencodeRunner({ runProcess: runProcessStub }).run({ prompt, cwd: '/tmp/worktree', mode: 'read' });
 
     assert.equal(result.exitCode, 0);
-    assert.deepEqual(calls[0].argv, ['opencode', 'run', '--format', 'json', prompt]);
+    assert.deepEqual(calls[0].argv, ['opencode', 'run', '--format', 'json', '--standalone', prompt]);
     assert.equal(calls[0].options.cwd, '/tmp/worktree');
     assert.ok(!calls[0].argv.includes('--auto'));
   });
@@ -67,7 +67,18 @@ describe('createOpencodeRunner argv', () => {
       session: 'ses_existing',
     });
 
-    assert.deepEqual(calls[0].argv, ['opencode', 'run', '--format', 'json', '--model', 'opencode-go/hy4-flash-free', '--session', 'ses_existing', 'hello']);
+    assert.deepEqual(calls[0].argv, [
+      'opencode',
+      'run',
+      '--format',
+      'json',
+      '--standalone',
+      '--model',
+      'opencode-go/hy4-flash-free',
+      '--session',
+      'ses_existing',
+      'hello',
+    ]);
   });
 
   it('adds --auto only in write mode', async () => {
@@ -77,7 +88,7 @@ describe('createOpencodeRunner argv', () => {
     await createOpencodeRunner({ runProcess: write.runProcessStub }).run({ prompt: 'p', mode: 'write' });
 
     assert.ok(!read.calls[0].argv.includes('--auto'));
-    assert.deepEqual(write.calls[0].argv, ['opencode', 'run', '--format', 'json', '--auto', 'p']);
+    assert.deepEqual(write.calls[0].argv, ['opencode', 'run', '--format', 'json', '--standalone', '--auto', 'p']);
   });
 });
 
