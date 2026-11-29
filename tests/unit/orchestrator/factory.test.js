@@ -88,7 +88,6 @@ describe('createFactory', () => {
   });
 
   it('keeps a cancelled run cancelled when the runner rejects on abort', async () => {
-    const controller = new AbortController();
     const runner = {
       run: ({ signal }) =>
         new Promise((resolve, reject) => {
