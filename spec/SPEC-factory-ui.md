@@ -33,18 +33,18 @@ spec gate and open the resulting PR without leaving the Gr8r Studio shell.
 - `EventSource` for SSE (MDN), `fetch` for REST; Vite dev proxy routes `/api` to the localhost
   factory server, so the browser sees one origin.
 - State lives in `S.factory` (ephemeral). `src/core/store.js` persists only `{ data, prefs, views,
-  collapsed }`, so factory data is deliberately not written to localStorage. The API token lives in
+collapsed }`, so factory data is deliberately not written to localStorage. The API token lives in
   `sessionStorage` and a `SameSite=Strict` cookie for SSE — never in localStorage, the DOM or a URL.
 - Tests: `node:test` for pure state helpers; browser verification with the available browser tooling
   at 320/768/1024/1440 px, keyboard-only pass and console check.
 
 ## UI surfaces
 
-| Route | Purpose | Key content |
-|---|---|---|
-| `factory` | Dashboard | Gate queue, active runs, done today, avg cycle time, recent events |
-| `factory-runs` | Runs list | Filter by status/stage; row opens the run drawer |
-| `factory-blueprint` | Blueprint viewer | Read-only stage list with workers and transition rules |
+| Route               | Purpose          | Key content                                                        |
+| ------------------- | ---------------- | ------------------------------------------------------------------ |
+| `factory`           | Dashboard        | Gate queue, active runs, done today, avg cycle time, recent events |
+| `factory-runs`      | Runs list        | Filter by status/stage; row opens the run drawer                   |
+| `factory-blueprint` | Blueprint viewer | Read-only stage list with workers and transition rules             |
 
 Run drawer reuses the existing drawer overlay (`S.ui.drawer`) and shows stage timeline, structured
 outputs, event log, gate form (approve/reject + feedback), cancel, and PR link. A "New run" modal
