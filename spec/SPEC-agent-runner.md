@@ -139,7 +139,9 @@ export function createOpencodeRunner() {
 ## Success Criteria
 
 - [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22.
-- [ ] `createRunner('opencode' | 'claude' | 'codex')` returns adapters with identical `run()` shape.
+- [ ] `await createRunner('opencode' | 'claude' | 'codex')` returns adapters with identical
+      `run()` shape. It is async because Claude and Codex are loaded with dynamic `import()`
+      so the registry works when an adapter file is absent.
 - [ ] `npm run runners:doctor` reports availability and version of each installed CLI without
       starting a session.
 - [ ] Each adapter converts its fixture output into the normalised result, including usage tokens

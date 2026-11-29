@@ -106,16 +106,16 @@ plus an availability doctor command.
 
 **Acceptance criteria:**
 
-- [ ] `createRunner('opencode')` returns an adapter with the shared `run()` shape.
-- [ ] argv includes `--format json`, optional `--model`/`--agent`, and no permission bypass when
+- [x] `createRunner('opencode')` returns an adapter with the shared `run()` shape.
+- [x] argv includes `--format json`, optional `--model`/`--agent`, and no permission bypass when
       mode is `read`.
-- [ ] `doctor.js` reports availability/version without starting a session.
+- [x] `doctor.js` reports availability/version without starting a session.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/unit/runners/opencode.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: `node server/runners/doctor.js` lists opencode as installed
+- [x] Tests pass: `node --test tests/unit/runners/opencode.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: `node server/runners/doctor.js` lists opencode as installed
 
 **Dependencies:** Tasks 1, 2, 3
 
@@ -137,15 +137,15 @@ supplied, and fixture-based tests for argv and normalised output.
 
 **Acceptance criteria:**
 
-- [ ] Print mode is used; `--json-schema` is passed only with a schema.
-- [ ] `mode: 'read'` maps to restrictive tool flags; no permission-bypass flag appears.
-- [ ] Fixture output normalises to the shared result shape.
+- [x] Print mode is used; `--json-schema` is passed only with a schema.
+- [x] `mode: 'read'` maps to restrictive tool flags; no permission-bypass flag appears.
+- [x] Fixture output normalises to the shared result shape.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/unit/runners/claude.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: inspect `claude --help` to confirm documented flags
+- [x] Tests pass: `node --test tests/unit/runners/claude.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: inspect `claude --help` to confirm documented flags
 
 **Dependencies:** Task 4 (can run in parallel with Task 6)
 
@@ -165,15 +165,15 @@ sandbox. Verification is fixture-only because the local binary is broken.
 
 **Acceptance criteria:**
 
-- [ ] JSONL events are parsed; final message and `turn.completed.usage` are captured.
-- [ ] `mode: 'read'` maps to the default read-only sandbox; no danger-full-access flag.
-- [ ] The broken-binary limitation is recorded in the ADR and doctor output.
+- [x] JSONL events are parsed; final message and `turn.completed.usage` are captured.
+- [x] `mode: 'read'` maps to the default read-only sandbox; no danger-full-access flag.
+- [x] The broken-binary limitation is recorded in the ADR and doctor output.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/unit/runners/codex.test.js` (RED first)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: confirm live Codex execution is blocked by the local binary error
+- [x] Tests pass: `node --test tests/unit/runners/codex.test.js` (RED first)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: confirm live Codex execution is blocked by the local binary error
 
 **Dependencies:** Task 4 (can run in parallel with Task 5)
 
@@ -188,8 +188,8 @@ sandbox. Verification is fixture-only because the local binary is broken.
 
 ## Checkpoint: Adapters
 
-- [ ] All three adapters return the same result shape from fixtures
-- [ ] No shell strings or permission-bypass flags in any argv
+- [x] All three adapters return the same result shape from fixtures
+- [x] No shell strings or permission-bypass flags in any argv
 
 ---
 
@@ -200,15 +200,15 @@ that creates each adapter and exercises the shared contract with fixtures.
 
 **Acceptance criteria:**
 
-- [ ] ADR-0003 records the interface, argv-array rule, process-group rule and rejected alternatives.
-- [ ] `npm run runners:doctor` works and exits non-zero when no adapter is installed.
-- [ ] Integration test asserts all adapters expose `run()` and produce normalised results.
+- [x] ADR-0003 records the interface, argv-array rule, process-group rule and rejected alternatives.
+- [x] `npm run runners:doctor` works and exits non-zero when no adapter is installed.
+- [x] Integration test asserts all adapters expose `run()` and produce normalised results.
 
 **Verification:**
 
-- [ ] `npm test` green
-- [ ] `npm run lint && npm run format:check && npm run build` green
-- [ ] Manual: `npm run runners:doctor` output matches the ADR
+- [x] `npm test` green
+- [x] `npm run lint && npm run format:check && npm run build` green
+- [x] Manual: `npm run runners:doctor` output matches the ADR
 
 **Dependencies:** Tasks 4, 5, 6
 
@@ -224,6 +224,6 @@ that creates each adapter and exercises the shared contract with fixtures.
 
 ## Checkpoint: Complete
 
-- [ ] All success criteria in `spec/SPEC-agent-runner.md` are met
-- [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
+- [x] All success criteria in `spec/SPEC-agent-runner.md` are met
+- [x] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
 - [ ] Human review before the next module (`orchestrator`) starts

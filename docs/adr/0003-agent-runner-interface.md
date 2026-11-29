@@ -71,7 +71,9 @@ process, human approval gates, and no shell interpolation of prompts or webhook 
 - The local `codex` binary is currently broken (`MODULE_NOT_FOUND` from a WSL path), so that adapter
   is verified with fixtures only. This is a known blocker for live verification.
 - The blueprint's `opencode/go-fast` model id must be checked with `opencode models` before a live
-  smoke run.
+  smoke run. Codex model forwarding is not implemented until the flag is verified locally.
+- Claude print mode emits one final JSON document rather than a JSONL stream, so its `events` array
+  is derived from that document; true per-line streaming is a follow-up decision.
 
 ## Sources
 
