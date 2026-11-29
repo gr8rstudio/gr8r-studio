@@ -8,6 +8,7 @@ import { FT, av, filePrev, fileType, fmtComment, lbl, progBar } from '../ui/help
 import { fxc } from '../shell/render.js';
 import { cellAssignee, cellDue, cellPrio, cellProject, cellStatus } from '../components/task-list.js';
 import { modalHtml } from './modals.js';
+import { factoryDrawerHtml } from './factory-drawer.js';
 import { popHtml } from './popovers.js';
 import { paletteHtml } from './palette.js';
 import { subtaskHtml } from '../features/subtasks.js';
@@ -17,6 +18,10 @@ export function renderLayer() {
   let h = '';
   if (u.drawer && task(u.drawer))
     h += (u.drawerFull ? `<div class="drawer-scrim full${u.fx.drawer ? ' enter' : ''}" data-a="closeDrawer"></div>` : '') + drawerHtml(task(u.drawer));
+  if (u.drawer?.type === 'factory') {
+    const factoryRun = S.factory?.runs?.[u.drawer.id];
+    h += `<div class="drawer-scrim${u.fx.drawer ? ' enter' : ''}" data-a="closeDrawer"></div>` + factoryDrawerHtml(factoryRun);
+  }
   u.modals.forEach((m, i) => {
     const en = u.fx.modal === i + 1;
     h += `<div class="scrim${en ? ' enter' : ''}" data-a="closeModal" style="z-index:${60 + i * 2}"></div><div class="modal-wrap" data-a="closeModalBg" style="z-index:${61 + i * 2}">${en ? modalHtml(m).replace('class="modal ', 'class="modal enter ') : modalHtml(m)}</div>`;

@@ -105,15 +105,15 @@ filterable runs list, read-only blueprint viewer.
 
 **Acceptance criteria:**
 
-- [ ] Each page has loading, empty, error and success states.
-- [ ] KPI cards reuse `.stat`; lists reuse existing row patterns and `--gutter`.
-- [ ] Markup is escaped; status is paired with text and icons.
+- [x] Each page has loading, empty, error and success states.
+- [x] KPI cards reuse `.stat`; lists reuse existing row patterns and `--gutter`.
+- [x] Markup is escaped; status is paired with text and icons.
 
 **Verification:**
 
-- [ ] `npm run lint` and `npm run format:check` pass
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: render each page against the real API with no console errors
+- [x] `npm run lint` and `npm run format:check` pass
+- [x] Build succeeds: `npm run build`
+- [x] Manual: render each page against the real API with no console errors
 
 **Dependencies:** Tasks 1, 2, 3
 
@@ -135,15 +135,15 @@ approval form, cancel and PR link.
 
 **Acceptance criteria:**
 
-- [ ] Gate form validates approved/feedback before submit and keeps state on failure.
-- [ ] Cancel and gate actions use `data-a` handlers; focus returns to the opener.
-- [ ] Live stage updates do not reset the feedback textarea.
+- [x] Gate form validates approved/feedback before submit and keeps state on failure.
+- [x] Cancel and gate actions use `data-a` handlers; focus returns to the opener.
+- [x] Live stage updates do not reset the feedback textarea.
 
 **Verification:**
 
-- [ ] `npm run lint` and `npm run format:check` pass
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: approve a gate with keyboard only
+- [x] `npm run lint` and `npm run format:check` pass
+- [x] Build succeeds: `npm run build`
+- [x] Manual: approve a gate with keyboard only
 
 **Dependencies:** Task 4
 
@@ -163,15 +163,15 @@ gate-count badge, and import the actions module in `main.js`.
 
 **Acceptance criteria:**
 
-- [ ] Dashboard, runs and blueprint routes resolve with correct titles and breadcrumbs.
-- [ ] Sidebar shows the Factory group with the current gate count.
-- [ ] New run, answer, cancel, refresh and connect actions work with keyboard.
+- [x] Dashboard, runs and blueprint routes resolve with correct titles and breadcrumbs.
+- [x] Sidebar shows the Factory group with the current gate count.
+- [x] New run, answer, cancel, refresh and connect actions work with keyboard.
 
 **Verification:**
 
-- [ ] `npm run lint` and `npm run format:check` pass
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: tab through the factory surfaces and open/close the drawer
+- [x] `npm run lint` and `npm run format:check` pass
+- [x] Build succeeds: `npm run build`
+- [x] Manual: tab through the factory surfaces and open/close the drawer
 
 **Dependencies:** Tasks 4, 5
 
@@ -188,8 +188,8 @@ gate-count badge, and import the actions module in `main.js`.
 
 ## Checkpoint: Surfaces
 
-- [ ] All three routes render with real API data
-- [ ] Gate answer and cancel work by keyboard
+- [x] All three routes render with real API data
+- [x] Gate answer and cancel work by keyboard
 
 ---
 
@@ -200,15 +200,15 @@ record the browser checks at four breakpoints.
 
 **Acceptance criteria:**
 
-- [ ] ADR-0006 records why factory state is ephemeral and SSE is batched.
-- [ ] Full suite green; no generated factory state appears in `git status`.
+- [x] ADR-0006 records why factory state is ephemeral and SSE is batched.
+- [x] Full suite green; no generated factory state appears in `git status`.
 - [ ] Browser checks at 320/768/1024/1440 px are completed or explicitly reported as not run.
 
 **Verification:**
 
-- [ ] `npm test` green
-- [ ] `npm run lint && npm run format:check && npm run build` green
-- [ ] Manual: keyboard pass and console check in the available browser tooling
+- [x] `npm test` green
+- [x] `npm run lint && npm run format:check && npm run build` green
+- [x] Manual: keyboard pass and console check in the available browser tooling
 
 **Dependencies:** Task 6
 
@@ -222,6 +222,6 @@ record the browser checks at four breakpoints.
 
 ## Checkpoint: Complete
 
-- [ ] All success criteria in `spec/SPEC-factory-ui.md` are met
-- [ ] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
+- [x] All success criteria in `spec/SPEC-factory-ui.md` are met
+- [x] `npm test`, `npm run lint`, `npm run format:check`, `npm run build` pass on Node 22
 - [ ] Human review before the outer loop (V2)

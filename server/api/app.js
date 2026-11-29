@@ -17,7 +17,18 @@ export function createApp({ factory, config, auth, log, webhookSecrets }) {
 
   app.get('/api/health', (req, res) => res.json({ ok: true, config: config.name }));
 
-  app.get('/api/blueprint', auth.requireToken, (req, res) => res.json({ name: config.name, start: config.start, stages: Object.keys(config.stages) }));
+  app.get('/api/blueprint', auth.requireToken, (req, res) =>
+    res.json({
+      name: config.name,
+      start: config.start,
+      stages: Object.entries(config.stages).map(([id, stage]) => ({
+        id,
+        worker: stage.worker,
+        prompt: stage.prompt,
+        transitions: stage.transitions,
+      })),
+    }),
+  );
 
   app.use('/api/runs', createRunsRouter({ factory, requireToken: auth.requireToken }));
   app.use('/api/events', createEventsRouter({ factory, log, requireToken: auth.requireToken }));

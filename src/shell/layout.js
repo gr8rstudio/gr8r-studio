@@ -24,6 +24,10 @@ import { pageWsTimeline } from '../views/timeline.js';
 import { pageSettings } from '../pages/settings.js';
 import { pageStates, pageSystem } from '../pages/design-system.js';
 import { pageArchive } from '../features/archive.js';
+import { pageFactory } from '../pages/factory.js';
+import { pageFactoryRuns } from '../pages/factory-runs.js';
+import { pageFactoryBlueprint } from '../pages/factory-blueprint.js';
+import { gatedRuns } from '../core/factory-state.js';
 
 export function renderShell() {
   const u = S.ui;
@@ -63,6 +67,9 @@ export function renderPage() {
       system: pageSystem,
       states: pageStates,
       archive: pageArchive,
+      factory: pageFactory,
+      'factory-runs': pageFactoryRuns,
+      'factory-blueprint': pageFactoryBlueprint,
     };
     return (P[r] || page404)();
   } catch (e) {
@@ -83,6 +90,7 @@ export function renderSidebar() {
   const myOpen = allTasks().filter(t => t.assignee === d.me && t.status !== 'done' && t.due && diffD(parse(t.due), TODAY) <= 0).length;
   const projs = visibleProjects().filter(p => p.status !== 'complete');
   const inProj = u.route === 'project' ? u.params.id : null;
+  const factoryGates = S.factory ? gatedRuns(S.factory).length : 0;
   return `<nav class="side" aria-label="Main">
     <div class="side-top">
       <div class="row" style="gap:2px">
@@ -110,6 +118,12 @@ export function renderSidebar() {
         ${sItem('timeline', 'Timeline', 'chart-gantt')}
         ${sItem('members', 'Members', 'users')}
         ${sItem('activity', 'Activity', 'activity')}
+      </div>
+      <div class="sgroup">
+        <div class="sgroup-h">Factory</div>
+        ${sItem('factory', 'Home', 'bot', { ct: factoryGates || '', dot: !!factoryGates })}
+        ${sItem('factory-runs', 'Runs', 'list-checks')}
+        ${sItem('factory-blueprint', 'Blueprint', 'git-branch')}
       </div>
       <div class="sgroup" id="side-projects">
         <div class="sgroup-h"><span>Projects</span><span class="sp"></span><button class="ibtn ibtn-xs" data-a="newProject" data-tip="New project  P" aria-label="New project">${ic('plus', 14)}</button></div>

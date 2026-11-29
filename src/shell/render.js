@@ -33,6 +33,9 @@ export const ROUTE_NAMES = {
   system: 'Design system',
   states: 'System states',
   archive: 'Archive',
+  factory: 'Factory',
+  'factory-runs': 'Factory runs',
+  'factory-blueprint': 'Blueprint',
 };
 export const ROUTE_ICONS = {
   home: 'house',
@@ -53,6 +56,9 @@ export const ROUTE_ICONS = {
   system: 'component',
   states: 'layers',
   archive: 'archive',
+  factory: 'bot',
+  'factory-runs': 'list-checks',
+  'factory-blueprint': 'git-branch',
 };
 
 export function go(route, params = {}, opt = {}) {

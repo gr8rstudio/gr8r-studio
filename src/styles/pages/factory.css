@@ -1,0 +1,526 @@
+/* ============================================================
+   FACTORY CONTROL PLANE — token-only styles
+   Layout: gate queue → metrics → events; rows reuse --row-h and the 4pt scale.
+   Status is always paired with an icon and a word, never colour alone.
+   ============================================================ */
+.fx-dash {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+/* The gate card is the only deliberately prominent surface on the dashboard. */
+.fx-gate {
+  border-color: var(--accent-line);
+}
+.fx-gate > .panel-h {
+  padding-bottom: var(--s-2);
+}
+.fx-gate > .panel-b {
+  padding-top: 0;
+}
+.fx-gate-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs);
+  text-align: left;
+  cursor: pointer;
+}
+.fx-gate-card + .fx-gate-card {
+  margin-top: var(--s-2);
+}
+.fx-gate-card:hover {
+  background: var(--surface-2);
+  border-color: var(--accent-line);
+}
+.fx-gate-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 600;
+}
+.fx-req {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.fx-gate-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.fx-linkish {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* KPI cards reuse .stat, with a gutter between them so each reads as its own card. */
+.fx-kpis,
+.fx-skel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-2);
+  border: 0;
+  overflow: visible;
+}
+.fx-kpis .stat {
+  padding: var(--s-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.fx-kpis .stat + .stat {
+  border-left: 1px solid var(--border);
+}
+.fx-kpis .stat .v {
+  font-size: var(--fs-2xl);
+}
+
+.fx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: var(--h-xs);
+  padding: 0 var(--s-2);
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.fx-pill[data-state='queued'] {
+  color: var(--text-2);
+}
+.fx-pill[data-state='running'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.fx-pill[data-state='awaiting_gate'] {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.fx-pill[data-state='done'] {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.fx-pill[data-state='failed'] {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.fx-pill[data-state='cancelled'] {
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+
+/* Compact rows for events, runs and the drawer log. */
+.fx-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--row-h);
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs);
+  text-align: left;
+}
+.fx-row:last-child {
+  border-bottom: 0;
+}
+.fx-row[data-a] {
+  cursor: pointer;
+}
+.fx-row:hover {
+  background: var(--surface-2);
+}
+.fx-row .mono {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.fx-row .grow {
+  flex: 1;
+  min-width: 0;
+}
+.fx-ev-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+.fx-ev-name {
+  font-weight: 500;
+}
+.fx-ev-ctx,
+.fx-ev-time,
+.fx-updated {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.fx-ev-ctx {
+  max-width: 36%;
+}
+.fx-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.fx-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s-3);
+}
+.fx-toolbar .seg {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.fx-count {
+  margin-left: auto;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.fx-skel,
+.fx-skel-grid {
+  padding: var(--s-4);
+}
+.fx-skel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.fx-skel .sk {
+  height: var(--row-h);
+}
+.fx-skel-grid .sk {
+  height: var(--h-lg);
+}
+
+/* Read-only blueprint */
+.fx-bp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.fx-bp-stage {
+  padding: var(--s-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.fx-bp-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+.fx-bp-head h2 {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+.fx-bp-num {
+  color: var(--text-4);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+}
+.fx-bp-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+  margin: 0;
+}
+.fx-bp-meta dt {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin-bottom: var(--s-1);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.fx-bp-meta dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.fx-bp-meta dd .mono {
+  font-size: var(--fs-xs);
+}
+.fx-bp-flow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--divider);
+}
+.fx-bp-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.fx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+}
+.fx-chip b {
+  font-weight: 600;
+}
+.fx-rule {
+  color: var(--text-3);
+}
+
+/* Run drawer */
+.fx-d-summary {
+  padding-bottom: var(--s-2);
+}
+.fx-d-title {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.fx-d-meta {
+  display: flex;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.fx-d-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.fx-note {
+  margin: var(--s-2) 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.fx-gate-form {
+  padding: var(--s-4);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.fx-gate-form .dsec-h {
+  margin-bottom: var(--s-2);
+}
+.fx-gate-form .textarea {
+  width: 100%;
+  font-size: var(--fs);
+}
+.fx-gate-actions {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  margin-top: var(--s-3);
+}
+
+.fx-timeline {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--s-5);
+}
+.fx-timeline::before {
+  content: '';
+  position: absolute;
+  top: var(--s-2);
+  bottom: var(--s-2);
+  left: var(--s-2);
+  width: 1px;
+  background: var(--border);
+}
+.fx-stage-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--row-h);
+  padding: var(--s-1) 0;
+}
+.fx-stage-dot {
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--s-5));
+  display: grid;
+  place-items: center;
+  width: var(--s-4);
+  height: var(--s-4);
+  transform: translateY(-50%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--text-3);
+}
+.fx-stage-item[data-state='done'] .fx-stage-dot {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+.fx-stage-item[data-state='running'] .fx-stage-dot {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.fx-stage-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fx-stage-name {
+  font-weight: 500;
+}
+.fx-stage-meta {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.fx-outputs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+}
+.fx-output {
+  padding: var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--sunken);
+  min-width: 0;
+}
+.fx-output dt {
+  margin-bottom: var(--s-1);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.fx-output dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.fx-output pre {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.fx-log {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--row-h) * 8);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+.fx-report {
+  margin-top: var(--s-2);
+  padding: var(--s-3);
+  border-radius: var(--r);
+  background: var(--sunken);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.fx-danger-zone {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--divider);
+}
+.fx-danger-zone .fx-note {
+  margin-bottom: 0;
+}
+
+/* 1024px: two-column metrics and blueprint metadata. */
+@media (max-width: 1024px) {
+  .fx-kpis,
+  .fx-skel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fx-kpis .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+  .fx-bp-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 768px: stack filters, hide secondary run metadata, tighten drawer padding. */
+@media (max-width: 768px) {
+  .fx-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .fx-count {
+    margin-left: 0;
+  }
+  .fx-run .fx-updated {
+    display: none;
+  }
+  .fx-bp-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .drawer.fx-drawer .drawer-b {
+    padding: var(--s-4);
+  }
+}
+
+/* 320px: one metric per row, full-width filters, full-width gate actions. */
+@media (max-width: 420px) {
+  .fx-kpis,
+  .fx-skel-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fx-kpis .stat + .stat {
+    border-top: 1px solid var(--border);
+  }
+  .fx-toolbar .seg {
+    width: 100%;
+  }
+  .fx-gate-actions .btn {
+    flex: 1 1 auto;
+  }
+  .fx-ev-ctx {
+    display: none;
+  }
+}

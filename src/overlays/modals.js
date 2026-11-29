@@ -45,6 +45,16 @@ export function modalHtml(m) {
         'sm',
         `${H(m.title)}<form class="modal-b" data-submit="promptSubmit"><div class="field"><label class="label" for="prompt-in">${esc(m.label)}</label><input class="input" id="prompt-in" value="${esc(m.value || '')}" autofocus></div></form><div class="modal-f"><span class="sp"></span><button class="btn btn-secondary" data-a="closeModal">Cancel</button><button class="btn btn-primary" data-a="promptSubmit">${esc(m.ok || 'Save')}</button></div>`,
       );
+    case 'factoryConnect':
+      return wrap(
+        'sm',
+        `<form data-submit="factoryConnectSubmit">${H('Connect factory', 'The token from npm run dev:factory')}<div class="modal-b"><div class="field"><label class="label" for="factory-token">API token</label><input class="input" id="factory-token" autocomplete="off" autofocus></div>${m.note ? `<p class="faint">${m.note}</p>` : ''}</div><div class="modal-f"><span class="sp"></span><button type="button" class="btn btn-secondary" data-a="closeModal">Cancel</button><button type="submit" class="btn btn-primary">Connect</button></div></form>`,
+      );
+    case 'factoryRun':
+      return wrap(
+        '',
+        `<form data-submit="factoryRunSubmit">${H('New factory run', 'Describe the change for the factory')}<div class="modal-b"><div class="field"><label class="label" for="factory-request">Request</label><textarea class="textarea" id="factory-request" rows="5" autofocus placeholder="Add YAML support to code blocks"></textarea></div></div><div class="modal-f"><span class="sp"></span><button type="button" class="btn btn-secondary" data-a="closeModal">Cancel</button><button type="submit" class="btn btn-primary">Start run</button></div></form>`,
+      );
     case 'shortcuts':
       return wrap('lg', shortcutsModal(H));
     case 'team':
