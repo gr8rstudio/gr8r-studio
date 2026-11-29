@@ -11,7 +11,7 @@ import { createFactory } from '../../../server/orchestrator/index.js';
 const repo = fileURLToPath(new URL('../../..', import.meta.url));
 const config = loadFactoryConfig(path.join(repo, 'factory'));
 
-function setup(responses, { worktree } = {}) {
+function setup(responses, { worktree, runner: runnerOverride } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-facade-'));
   const operations = [];
   const ops = worktree || {
@@ -23,7 +23,7 @@ function setup(responses, { worktree } = {}) {
       operations.push(['remove', args]);
     },
   };
-  const runner = {
+  const runner = runnerOverride || {
     async run() {
       const output = responses.shift() ?? {};
       return { text: JSON.stringify(output), output, exitCode: 0, durationMs: 1 };
@@ -85,6 +85,20 @@ describe('createFactory', () => {
     assert.equal(factory.getRun('r3').status, 'cancelled');
     assert.equal(removed.length, 1);
     assert.deepEqual(factory.running(), []);
+  });
+
+  it('keeps a cancelled run cancelled when the runner rejects on abort', async () => {
+    const controller = new AbortController();
+    const runner = {
+      run: ({ signal }) =>
+        new Promise((resolve, reject) => {
+          signal.addEventListener('abort', () => reject(new Error('agent process aborted')));
+        }),
+    };
+    const { factory } = setup([], { runner });
+    await factory.startRun({ id: 'r5', request: 'Abort me' });
+    await factory.cancel('r5');
+    assert.equal(factory.getRun('r5').status, 'cancelled');
   });
 
   it('never constructs merge, push or deploy operations', async () => {

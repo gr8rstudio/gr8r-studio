@@ -78,7 +78,11 @@ export function createEngine({ config, store, log, runner, runnerName = 'opencod
       }
       return { status: 'running', next, output };
     } catch (error) {
-      emit(runId, stageId, 'run.failed', { error: error.message });
+      if (signal?.aborted) {
+        emit(runId, stageId, 'run.cancelled', { reason: 'agent process aborted' });
+      } else {
+        emit(runId, stageId, 'run.failed', { error: error.message });
+      }
       throw error;
     }
   }
