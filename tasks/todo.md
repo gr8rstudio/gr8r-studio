@@ -132,15 +132,15 @@ validate its output, and apply `nextStage()` to advance the blueprint.
 
 **Acceptance criteria:**
 
-- [ ] Stage prompts include prior stage outputs and the original request as structured data.
-- [ ] Structured output is validated against the stage's declared fields.
-- [ ] `nextStage()` routing controls transitions, including the spec self-loop.
+- [x] Stage prompts include prior stage outputs and the original request as structured data.
+- [x] Structured output is validated against the stage's declared fields.
+- [x] `nextStage()` routing controls transitions, including the spec self-loop.
 
 **Verification:**
 
-- [ ] Tests pass: `node --test tests/unit/orchestrator/engine.test.js` (RED first, fake runner)
-- [ ] Build succeeds: `npm run build`
-- [ ] Manual: walk the three triage branches with fake outputs
+- [x] Tests pass: `node --test tests/unit/orchestrator/engine.test.js` (RED first, fake runner)
+- [x] Build succeeds: `npm run build`
+- [x] Manual: walk the three triage branches with fake outputs
 
 **Dependencies:** Tasks 1, 2, 3, 4
 

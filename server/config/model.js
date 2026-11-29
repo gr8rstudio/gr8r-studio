@@ -18,6 +18,8 @@ export function toModel(raw) {
       id,
       worker: def.worker,
       prompt: def.prompt,
+      inputs: def.inputs ?? [],
+      outputs: def.outputs ?? [],
       transitions: (Array.isArray(to) ? to : [to]).map(transition),
     };
   }
