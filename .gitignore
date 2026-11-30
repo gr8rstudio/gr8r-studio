@@ -1,7 +1,10 @@
 node_modules/
 dist/
+.output/
+.archify/
 .vercel/
 .DS_Store
 __MACOSX/
 *.log
 .env*
+!.env.example

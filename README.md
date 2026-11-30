@@ -1,82 +1,32 @@
-# Gr8r Studio
+# ZYT Autopilot
 
-A calm, structured project management workspace: home dashboard, inbox, my tasks, projects with
-board / list / table / calendar / timeline / files views, members, teams, activity and settings.
+ZYT Autopilot combines workspace and project management, email triage, calendar events, and meeting intelligence in one TypeScript application. The web app uses TanStack Start and PostgreSQL; pg-boss stores background jobs in that same PostgreSQL database.
 
-Built with plain JavaScript ES modules and CSS, bundled by [Vite](https://vite.dev). There is no
-UI framework and no runtime dependency.
+## Local setup
 
-![Gr8r Studio home dashboard](docs/preview.png)
+Requirements: Node.js 22.12 or newer, npm, and Docker Compose.
 
-## Getting started
+1. Copy `.env.example` to `.env`.
+2. Set unique secrets before starting the app. Generate `CREDENTIAL_ENCRYPTION_KEY` with `openssl rand -hex 32`; set `BETTER_AUTH_SECRET` to a separate random value of at least 32 characters.
+3. To run the full containerized stack, run `docker compose up --build app worker`. Compose starts PostgreSQL, applies migrations, then starts the app and job worker.
+4. For local development, run `npm ci`, start PostgreSQL with `docker compose up -d postgres`, apply the database schema with `npm run db:migrate`, then run `npm run dev` and open `http://localhost:3000`.
+5. Optionally seed a demo workspace. Set `ZYT_SEED_PASSWORD` to a unique password of at least 12 characters, then run `npm run db:seed`.
 
-Requires Node.js 18 or newer (`.nvmrc` pins 22).
+To run the mail and meeting job consumers locally, start a second terminal with `npm run worker`.
 
-```bash
-npm install
-npm run dev       # http://localhost:5173 with hot reload
-npm run build     # production build in dist/
-npm run preview   # serve the production build locally
-npm run lint      # ESLint
-npm run format    # Prettier
-```
+## Commands
 
-## Project structure
+- `npm run dev` — TanStack Start development server
+- `npm run typecheck` — TypeScript check
+- `npm run db:generate` — create a Drizzle migration from schema changes
+- `npm run db:migrate` — apply committed migrations
+- `npm run db:seed` — add sample workspace data
+- `npm run worker` — start PostgreSQL-backed mail and meeting workers
+- `npm run build` — production build
+- `npm run start` — serve the production build
 
-```
-index.html              HTML entry; loads src/main.js
-public/favicon.svg      brand mark
-vite.config.js          Vite config, including the Lucide icon-subset plugin
-eslint.config.js        lint rules (ESLint flat config); formatting by Prettier (.prettierrc.json)
-.github/workflows/      CI: lint, format check, build
-docs/preview.png        README screenshot
-src/
-  main.js               entry: imports styles and modules, then boots the app
-  styles/
-    index.css           imports every stylesheet in cascade order
-    tokens.css          colours, spacing, type, radius, the shared --gutter
-    base.css  components.css  shell.css  panels.css  overlays.css  states.css  motion.css  responsive.css
-    views/              list, board, table, calendar, timeline, projects & files
-    pages/              settings, auth & onboarding
-  core/                 utilities, constants, icons, store (state + lookups), theme
-  data/seed.js          demo workspace data
-  ui/                   shared render helpers, toasts, the select dropdown
-  shell/                render loop and router, sidebar/topbar layout, skeletons, view engine
-  components/           task list renderer
-  pages/                one module per route
-  views/                project views: board, table, calendar, timeline, files, overview
-  overlays/             task drawer, modals, popovers, context menu, command palette
-  features/             teams, subtasks, archive (rendering)
-  actions/              user actions, event wiring, keyboard shortcuts, drag and drop
-```
+## Mail and AI configuration
 
-### Layers
+Mailbox settings accept standard IMAP and SMTP host, port, TLS, username, and password values. Passwords are encrypted with AES-256-GCM before storage. Configure an optional OpenAI-compatible endpoint with `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL`; without a key, email is saved and can still be triaged manually. Automated email processing may create issues and reply drafts when enabled in mailbox settings. Sending a reply always requires a member action.
 
-Dependencies point downward:
-
-1. `core/` and `data/` depend on nothing else in the app.
-2. `ui/`, `shell/`, `components/`, `pages/`, `views/`, `overlays/` and `features/` render HTML from state.
-3. `actions/` change state and re-render. Each action module registers its handlers on the
-   shared action table (`A`) when it loads, so `main.js` imports them after `actions/actions.js`.
-
-## Conventions
-
-- **Rendering:** each page or view is a function that returns an HTML string from the store
-  (`S`). `render()` rebuilds the shell and keeps focus and scroll positions.
-- **Interactions:** elements declare `data-a="actionName"`. `actions/events.js` delegates the
-  click to `A.actionName`. Inputs use `data-in`, blur handlers use `data-blur`.
-- **Layout:** every page edge uses `var(--gutter)`, so the breadcrumb, page header, toolbar,
-  list, table and board start on the same line.
-- **Dropdowns:** write a normal `<select class="select">`. `ui/select.js` renders it as the
-  design-system menu and keeps the native element as the source of truth.
-- **Icons:** call `ic('name')` with any [Lucide](https://lucide.dev) icon name. The
-  `virtual:icons` plugin bundles only the icons the source uses.
-
-## Continuous integration
-
-Every push and pull request runs lint, the format check and a production build
-(`.github/workflows/ci.yml`).
-
-## Deploy
-
-`vercel.json` builds with Vite and serves `dist/`.
+ZYT does not require Redis or provider-specific mail APIs. See [docs/ZYT-ARCHITECTURE.md](docs/ZYT-ARCHITECTURE.md) for the data model, migration map, and worker flows.
