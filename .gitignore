@@ -1,7 +1,10 @@
 node_modules/
 dist/
+dist-server/
 .vercel/
 .DS_Store
 __MACOSX/
 *.log
 .env*
+!.env.example
+.npm-cache/

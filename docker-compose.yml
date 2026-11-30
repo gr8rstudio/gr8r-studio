@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: zyt
+      POSTGRES_PASSWORD: zyt
+      POSTGRES_DB: zyt_autopilot
+    ports:
+      - '5432:5432'
+    volumes:
+      - zyt_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U zyt -d zyt_autopilot']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://zyt:zyt@postgres:5432/zyt_autopilot
+      BETTER_AUTH_URL: ${APP_URL:-http://localhost:3000}
+    ports:
+      - '3000:3000'
+
+volumes:
+  zyt_pgdata:

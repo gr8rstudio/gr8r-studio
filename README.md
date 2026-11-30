@@ -1,82 +1,46 @@
-# Gr8r Studio
+# ZYT Workspace
 
-A calm, structured project management workspace: home dashboard, inbox, my tasks, projects with
-board / list / table / calendar / timeline / files views, members, teams, activity and settings.
+ZYT brings project work, email triage, calendar events, and meeting notes into one workspace. The web client uses React with TanStack Router, Query, and Table. A Hono API, Better Auth, Drizzle, and PostgreSQL power the server; pg-boss runs mail and meeting jobs from the same database.
 
-Built with plain JavaScript ES modules and CSS, bundled by [Vite](https://vite.dev). There is no
-UI framework and no runtime dependency.
+## Run locally
 
-![Gr8r Studio home dashboard](docs/preview.png)
+Use Node.js 22.12 or newer and PostgreSQL 16 or newer.
 
-## Getting started
-
-Requires Node.js 18 or newer (`.nvmrc` pins 22).
-
-```bash
+```sh
 npm install
-npm run dev       # http://localhost:5173 with hot reload
-npm run build     # production build in dist/
-npm run preview   # serve the production build locally
-npm run lint      # ESLint
-npm run format    # Prettier
+Copy-Item .env.example .env   # PowerShell; use `cp .env.example .env` on macOS/Linux
+# Set BETTER_AUTH_SECRET and CREDENTIAL_ENCRYPTION_KEY in .env before starting.
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+npm run dev
 ```
 
-## Project structure
+The app opens at `http://localhost:5173`. The API listens on port `3001` during development. Without a signed-in account or a reachable database, the client opens with a local preview workspace; preview edits stay in this browser.
 
-```
-index.html              HTML entry; loads src/main.js
-public/favicon.svg      brand mark
-vite.config.js          Vite config, including the Lucide icon-subset plugin
-eslint.config.js        lint rules (ESLint flat config); formatting by Prettier (.prettierrc.json)
-.github/workflows/      CI: lint, format check, build
-docs/preview.png        README screenshot
-src/
-  main.js               entry: imports styles and modules, then boots the app
-  styles/
-    index.css           imports every stylesheet in cascade order
-    tokens.css          colours, spacing, type, radius, the shared --gutter
-    base.css  components.css  shell.css  panels.css  overlays.css  states.css  motion.css  responsive.css
-    views/              list, board, table, calendar, timeline, projects & files
-    pages/              settings, auth & onboarding
-  core/                 utilities, constants, icons, store (state + lookups), theme
-  data/seed.js          demo workspace data
-  ui/                   shared render helpers, toasts, the select dropdown
-  shell/                render loop and router, sidebar/topbar layout, skeletons, view engine
-  components/           task list renderer
-  pages/                one module per route
-  views/                project views: board, table, calendar, timeline, files, overview
-  overlays/             task drawer, modals, popovers, context menu, command palette
-  features/             teams, subtasks, archive (rendering)
-  actions/              user actions, event wiring, keyboard shortcuts, drag and drop
+The seed account uses `SEED_OWNER_EMAIL` and `SEED_OWNER_PASSWORD`. Change both before running the seed in any shared environment.
+
+## Production and containers
+
+```sh
+npm run build
+npm run start
 ```
 
-### Layers
+For Docker Compose, copy `.env.example` to `.env`, set strong secrets and any LLM credentials, then run `docker compose up --build`. Compose starts the app and PostgreSQL 16; no Redis service is used.
 
-Dependencies point downward:
+## Mail and meeting automation
 
-1. `core/` and `data/` depend on nothing else in the app.
-2. `ui/`, `shell/`, `components/`, `pages/`, `views/`, `overlays/` and `features/` render HTML from state.
-3. `actions/` change state and re-render. Each action module registers its handlers on the
-   shared action table (`A`) when it loads, so `main.js` imports them after `actions/actions.js`.
+Mailboxes use ordinary IMAP and SMTP host, port, username, and password settings. The server encrypts saved passwords with AES-256-GCM. Incoming mail can create linked issues, parse `.ics` invitations into calendar events and meetings, and save LLM-generated reply drafts. A person must approve a draft before the worker sends it. Meeting jobs prepare briefs shortly before a meeting and can turn transcript actions into issues.
 
-## Conventions
+Set `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL` for classification and meeting summaries. When no LLM key is configured, mail uses a small rule-based classifier and meeting actions return a clear configuration error.
 
-- **Rendering:** each page or view is a function that returns an HTML string from the store
-  (`S`). `render()` rebuilds the shell and keeps focus and scroll positions.
-- **Interactions:** elements declare `data-a="actionName"`. `actions/events.js` delegates the
-  click to `A.actionName`. Inputs use `data-in`, blur handlers use `data-blur`.
-- **Layout:** every page edge uses `var(--gutter)`, so the breadcrumb, page header, toolbar,
-  list, table and board start on the same line.
-- **Dropdowns:** write a normal `<select class="select">`. `ui/select.js` renders it as the
-  design-system menu and keeps the native element as the source of truth.
-- **Icons:** call `ic('name')` with any [Lucide](https://lucide.dev) icon name. The
-  `virtual:icons` plugin bundles only the icons the source uses.
+## Database commands
 
-## Continuous integration
+```sh
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+```
 
-Every push and pull request runs lint, the format check and a production build
-(`.github/workflows/ci.yml`).
-
-## Deploy
-
-`vercel.json` builds with Vite and serves `dist/`.
+`src/db/schema.ts` is the Drizzle source schema. Generated SQL migrations live in `drizzle/`.

@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-server
+.git
+.env
+.npm-cache
+docs
+.archify

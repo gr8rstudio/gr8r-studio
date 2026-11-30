@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": ".",
+    "outDir": "./dist-server",
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "declaration": false,
+    "sourceMap": true,
+    "types": ["node", "vite/client"]
+  },
+  "include": ["server/**/*.ts", "src/db/**/*.ts", "src/lib/**/*.ts", "src/workers/**/*.ts", "src/data/fixtures.ts"],
+  "exclude": ["node_modules", "dist", "dist-server"]
+}
