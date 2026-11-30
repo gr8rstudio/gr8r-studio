@@ -1,3 +1,6 @@
 dist
+.output
 node_modules
 package-lock.json
+drizzle/meta
+src/routeTree.gen.ts

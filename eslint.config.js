@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['dist/'] },
+  { ignores: ['dist/', '.output/', 'drizzle/'] },
   js.configs.recommended,
   {
     files: ['**/*.js'],

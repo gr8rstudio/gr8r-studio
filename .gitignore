@@ -1,7 +1,9 @@
 node_modules/
 dist/
+.output/
 .vercel/
 .DS_Store
 __MACOSX/
 *.log
 .env*
+!.env.example

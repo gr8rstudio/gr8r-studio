@@ -1,82 +1,49 @@
 # Gr8r Studio
 
-A calm, structured project management workspace: home dashboard, inbox, my tasks, projects with
-board / list / table / calendar / timeline / files views, members, teams, activity and settings.
+Gr8r Studio is moving to the ZYT architecture: TanStack Start and React for the application, PostgreSQL and Drizzle for durable data, and Better Auth for sessions. This stage establishes the typed runtime and domain boundary. It does not port the existing demo screens or start mailbox and meeting workers.
 
-Built with plain JavaScript ES modules and CSS, bundled by [Vite](https://vite.dev). There is no
-UI framework and no runtime dependency.
+## Requirements
 
-![Gr8r Studio home dashboard](docs/preview.png)
+- Node.js 22.12 or newer
+- PostgreSQL 16
+- npm
 
-## Getting started
+## Local setup
 
-Requires Node.js 18 or newer (`.nvmrc` pins 22).
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env` and set `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `CREDENTIAL_ENCRYPTION_KEY`, and a development-only `SEED_OWNER_PASSWORD`.
+3. Generate 32-byte secrets with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`. Use one value for `BETTER_AUTH_SECRET`; use another for `CREDENTIAL_ENCRYPTION_KEY`.
+4. Run `npm run db:generate`, then `npm run db:migrate`.
+5. Run `npm run db:seed` to create the Gr8r Studio demo workspace.
+6. Run `npm run dev` to start TanStack Start at `http://localhost:3000`.
+
+The demo owner account uses `SEED_OWNER_EMAIL` and `SEED_OWNER_PASSWORD`. Other seeded member profiles are workspace records without sign-in credentials. The inactive demo mailbox has an encrypted placeholder credential and cannot connect to a real mail server.
+
+## Commands
 
 ```bash
-npm install
-npm run dev       # http://localhost:5173 with hot reload
-npm run build     # production build in dist/
-npm run preview   # serve the production build locally
-npm run lint      # ESLint
-npm run format    # Prettier
+npm run dev          # TanStack Start development server
+npm run typecheck    # TypeScript check
+npm run build        # production build
+npm run start        # run the Nitro Node.js server after a build
+npm run db:generate  # generate SQL from src/db/schema.ts
+npm run db:migrate   # apply generated Drizzle migrations
+npm run db:seed      # idempotently populate development workspace data
 ```
 
-## Project structure
+`DATABASE_URL` is read by Drizzle and the server only. Better Auth uses PostgreSQL through the Drizzle adapter and serves its handlers at `/api/auth/*`. `CREDENTIAL_ENCRYPTION_KEY` must decode from base64 to exactly 32 bytes; mailbox passwords are encrypted with AES-256-GCM before insertion and are never selected into mailbox function responses.
 
-```
-index.html              HTML entry; loads src/main.js
-public/favicon.svg      brand mark
-vite.config.js          Vite config, including the Lucide icon-subset plugin
-eslint.config.js        lint rules (ESLint flat config); formatting by Prettier (.prettierrc.json)
-.github/workflows/      CI: lint, format check, build
-docs/preview.png        README screenshot
-src/
-  main.js               entry: imports styles and modules, then boots the app
-  styles/
-    index.css           imports every stylesheet in cascade order
-    tokens.css          colours, spacing, type, radius, the shared --gutter
-    base.css  components.css  shell.css  panels.css  overlays.css  states.css  motion.css  responsive.css
-    views/              list, board, table, calendar, timeline, projects & files
-    pages/              settings, auth & onboarding
-  core/                 utilities, constants, icons, store (state + lookups), theme
-  data/seed.js          demo workspace data
-  ui/                   shared render helpers, toasts, the select dropdown
-  shell/                render loop and router, sidebar/topbar layout, skeletons, view engine
-  components/           task list renderer
-  pages/                one module per route
-  views/                project views: board, table, calendar, timeline, files, overview
-  overlays/             task drawer, modals, popovers, context menu, command palette
-  features/             teams, subtasks, archive (rendering)
-  actions/              user actions, event wiring, keyboard shortcuts, drag and drop
+## Foundation modules
+
+```text
+src/routes/         TanStack file routes and the Better Auth handler
+src/contracts/      Zod input contracts shared across server functions
+src/server/         Database, authentication, authorization, and domain functions
+src/db/schema.ts    Better Auth and workspace-scoped application schema
+src/db/seed.ts      Idempotent local development seed path
+drizzle/            Generated PostgreSQL migrations
 ```
 
-### Layers
+Every private server function checks the authenticated session and workspace membership. Project reads also enforce project visibility. Composite foreign keys include the workspace ID for cross-entity references so a valid UUID from another workspace cannot be attached accidentally.
 
-Dependencies point downward:
-
-1. `core/` and `data/` depend on nothing else in the app.
-2. `ui/`, `shell/`, `components/`, `pages/`, `views/`, `overlays/` and `features/` render HTML from state.
-3. `actions/` change state and re-render. Each action module registers its handlers on the
-   shared action table (`A`) when it loads, so `main.js` imports them after `actions/actions.js`.
-
-## Conventions
-
-- **Rendering:** each page or view is a function that returns an HTML string from the store
-  (`S`). `render()` rebuilds the shell and keeps focus and scroll positions.
-- **Interactions:** elements declare `data-a="actionName"`. `actions/events.js` delegates the
-  click to `A.actionName`. Inputs use `data-in`, blur handlers use `data-blur`.
-- **Layout:** every page edge uses `var(--gutter)`, so the breadcrumb, page header, toolbar,
-  list, table and board start on the same line.
-- **Dropdowns:** write a normal `<select class="select">`. `ui/select.js` renders it as the
-  design-system menu and keeps the native element as the source of truth.
-- **Icons:** call `ic('name')` with any [Lucide](https://lucide.dev) icon name. The
-  `virtual:icons` plugin bundles only the icons the source uses.
-
-## Continuous integration
-
-Every push and pull request runs lint, the format check and a production build
-(`.github/workflows/ci.yml`).
-
-## Deploy
-
-`vercel.json` builds with Vite and serves `dist/`.
+The prior JavaScript demo modules remain in `src/pages`, `src/views`, and related folders as migration references. They are no longer the application entry point; later stages can port them onto Query-backed React routes.

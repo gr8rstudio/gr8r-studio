@@ -1,0 +1,6 @@
+ALTER TABLE "emails" ADD CONSTRAINT "emails_body_size_check" CHECK (char_length(coalesce("emails"."body_text", '')) <= 100000 and char_length(coalesce("emails"."body_html", '')) <= 100000 and char_length(coalesce("emails"."draft_reply", '')) <= 100000);--> statement-breakpoint
+ALTER TABLE "issue_comments" ADD CONSTRAINT "issue_comments_body_size_check" CHECK (char_length("issue_comments"."body") <= 20000);--> statement-breakpoint
+ALTER TABLE "issues" ADD CONSTRAINT "issues_description_size_check" CHECK (char_length(coalesce("issues"."description", '')) <= 100000);--> statement-breakpoint
+ALTER TABLE "mailboxes" ADD CONSTRAINT "mailboxes_imap_port_range_check" CHECK ("mailboxes"."imap_port" between 1 and 65535);--> statement-breakpoint
+ALTER TABLE "mailboxes" ADD CONSTRAINT "mailboxes_smtp_port_range_check" CHECK ("mailboxes"."smtp_port" between 1 and 65535);--> statement-breakpoint
+ALTER TABLE "mailboxes" ADD CONSTRAINT "mailboxes_polling_interval_range_check" CHECK ("mailboxes"."polling_interval_minutes" between 1 and 1440);
