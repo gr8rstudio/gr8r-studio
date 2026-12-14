@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { icons as lucide } from 'lucide';
@@ -47,7 +47,14 @@ function lucideSubset() {
   };
 }
 
-export default defineConfig({
-  plugins: [lucideSubset()],
-  server: { port: 5173 },
+export default defineConfig(({ mode }) => {
+  /* With VITE_STORAGE=api the app calls /api, which dev and preview forward to the server in server/. */
+  const proxy = { '/api': `http://localhost:${loadEnv(mode, process.cwd(), '').API_PORT || 8787}` };
+  return {
+    plugins: [lucideSubset()],
+    server: { port: 5173, proxy },
+    preview: { proxy },
+    /* es2022 for the top-level await that loads the workspace in core/store.js */
+    build: { target: 'es2022' },
+  };
 });

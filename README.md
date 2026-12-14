@@ -4,7 +4,7 @@ A calm, structured project management workspace: home dashboard, inbox, my tasks
 board / list / table / calendar / timeline / files views, members, teams, activity and settings.
 
 Built with plain JavaScript ES modules and CSS, bundled by [Vite](https://vite.dev). There is no
-UI framework and no runtime dependency.
+UI framework and the app has no runtime dependency; the optional API server uses `pg` for Postgres.
 
 ![Gr8r Studio home dashboard](docs/preview.png)
 
@@ -19,7 +19,33 @@ npm run build     # production build in dist/
 npm run preview   # serve the production build locally
 npm run lint      # ESLint
 npm run format    # Prettier
+npm run server    # optional API server for VITE_STORAGE=api (see Data sources)
 ```
+
+## Data sources
+
+By default the workspace lives in this browser's localStorage. To keep it in a JSON file, SQLite
+or Postgres instead, copy `.env.example` to `.env` and set:
+
+| Variable         | Values                                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| `VITE_STORAGE`   | `local` (default) or `api`. Read at build time, so rebuild or restart `npm run dev` after changing it.    |
+| `STORAGE_DRIVER` | `json` (default, `JSON_FILE`), `sqlite` (`SQLITE_FILE`, needs Node 22.13+) or `postgres` (`DATABASE_URL`) |
+| `API_PORT`       | API server port, default `8787`                                                                           |
+
+Then run the API server next to the app:
+
+```bash
+npm run server    # API on http://localhost:8787/api/workspace
+npm run dev       # Vite forwards /api to it (so does npm run preview)
+```
+
+The server stores the whole workspace as one JSON document (`GET`/`PUT /api/workspace`), in one
+row of a `workspace` table for SQLite and Postgres, which it creates on start. If the app cannot
+load the workspace, it shows the offline bar, runs on demo data and saves nothing until the page
+is reloaded, so the stored workspace is never overwritten. In production, serve the built app and
+the API under the same origin (for example behind one reverse proxy); the server has no CORS or
+authentication.
 
 ## Project structure
 
@@ -30,6 +56,8 @@ vite.config.js          Vite config, including the Lucide icon-subset plugin
 eslint.config.js        lint rules (ESLint flat config); formatting by Prettier (.prettierrc.json)
 .github/workflows/      CI: lint, format check, build
 docs/preview.png        README screenshot
+server/index.js         optional API server: workspace in a JSON file, SQLite or Postgres
+.env.example            data source settings
 src/
   main.js               entry: imports styles and modules, then boots the app
   styles/
@@ -38,7 +66,7 @@ src/
     base.css  components.css  shell.css  panels.css  overlays.css  states.css  motion.css  responsive.css
     views/              list, board, table, calendar, timeline, projects & files
     pages/              settings, auth & onboarding
-  core/                 utilities, constants, icons, store (state + lookups), theme
+  core/                 utilities, constants, icons, store (state + lookups), storage adapters, theme
   data/seed.js          demo workspace data
   ui/                   shared render helpers, toasts, the select dropdown
   shell/                render loop and router, sidebar/topbar layout, skeletons, view engine
