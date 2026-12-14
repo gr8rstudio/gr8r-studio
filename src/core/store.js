@@ -2,8 +2,8 @@
 import { TODAY, diffD, iso, parse, uid } from './utils.js';
 import { PCOLORS, TEAMS_SEED } from './constants.js';
 import { seed } from '../data/seed.js';
+import { storage } from './storage.js';
 
-export const STORE_KEY = 'gr8r.v2';
 export const DEFAULT_PREFS = {
   theme: 'system',
   accent: 'indigo',
@@ -19,19 +19,20 @@ export const DEFAULT_PREFS = {
   name: 'Tanjim Islam',
   title: 'Head of Product',
 };
-export function load() {
+/* True when the workspace could not be read (server down): the app runs on seed data and saves
+   are off, so they cannot overwrite the real workspace. Reloading the page tries again. */
+export let loadFailed = false;
+export async function load() {
   try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) {
-      const j = JSON.parse(raw);
-      if (j && j.data && j.data.tasks) return j;
-    }
-  } catch {
-    /* storage blocked or corrupt: start from seed data */
+    const j = await storage.load();
+    if (j && j.data && j.data.tasks) return j;
+  } catch (e) {
+    loadFailed = true;
+    console.error('Could not load the workspace; changes will not be saved until the page is reloaded.', e);
   }
   return null;
 }
-export const saved = load();
+export const saved = await load();
 export const S = {
   data: saved?.data || seed(),
   prefs: Object.assign({}, DEFAULT_PREFS, saved?.prefs || {}),
@@ -55,7 +56,7 @@ export const S = {
     pop: null,
     palette: null,
     loading: false,
-    offline: false,
+    offline: loadFailed,
     sel: new Set(),
     composer: null,
     editCell: null,
@@ -84,14 +85,9 @@ export const S = {
 };
 export let _saveT;
 export function save() {
+  if (loadFailed) return;
   clearTimeout(_saveT);
-  _saveT = setTimeout(() => {
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ data: S.data, prefs: S.prefs, views: S.views, collapsed: S.ui.collapsed }));
-    } catch {
-      /* storage full or blocked: keep working in memory */
-    }
-  }, 150);
+  _saveT = setTimeout(() => storage.save({ data: S.data, prefs: S.prefs, views: S.views, collapsed: S.ui.collapsed }), 150);
 }
 
 /* ---------- lookups ---------- */

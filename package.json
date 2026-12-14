@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "server": "node server/index.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -23,5 +24,8 @@
     "lucide": "^0.460.0",
     "prettier": "^3.9.9",
     "vite": "^6.4.4"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }
