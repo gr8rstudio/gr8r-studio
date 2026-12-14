@@ -80,3 +80,7 @@ Every push and pull request runs lint, the format check and a production build
 ## Deploy
 
 `vercel.json` builds with Vite and serves `dist/`.
+
+## License
+
+[MIT](LICENSE) © 2026 Gr8r Studio
