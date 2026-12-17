@@ -5,27 +5,28 @@ import { esc } from '../core/utils.js';
 import { logAct, task } from '../core/store.js';
 import { mutate, toast } from '../ui/toast.js';
 import { A, confirmDlg, deleteTasks } from './actions.js';
+import { t } from '../core/i18n.js';
 
 A.restoreTask = el => {
-  const t = task(el.dataset.id);
+  const tk = task(el.dataset.id);
   if (
     mutate(() => {
-      t.archived = false;
-      t.archivedAt = null;
-      logAct('restored', t);
+      tk.archived = false;
+      tk.archivedAt = null;
+      logAct('restored', tk);
     })
   )
-    toast(`Restored “${t.title}”`, { action: 'Open', onAction: () => A.openTask({ dataset: { id: t.id } }) });
+    toast(t('Restored “{title}”', { title: tk.title }), { action: t('Open'), onAction: () => A.openTask({ dataset: { id: tk.id } }) });
 };
 A.purgeTask = el => {
-  const t = task(el.dataset.id);
+  const tk = task(el.dataset.id);
   confirmDlg({
-    title: 'Delete task permanently?',
-    body: `<b>${esc(t.title)}</b>, its subtasks, comments, and attachments will be deleted for everyone. This can't be undone.`,
-    ok: 'Delete permanently',
+    title: t('Delete task permanently?'),
+    body: `<b>${esc(tk.title)}</b>${t(", its subtasks, comments, and attachments will be deleted for everyone. This can't be undone.")}`,
+    ok: t('Delete permanently'),
     danger: true,
     run: () => {
-      if (mutate(() => deleteTasks([t.id]))) toast(`Deleted “${t.title}”`);
+      if (mutate(() => deleteTasks([tk.id]))) toast(t('Deleted “{title}”', { title: tk.title }));
     },
   });
 };

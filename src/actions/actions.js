@@ -13,6 +13,7 @@ import { viewOf } from '../shell/view-engine.js';
 import { TEMPLATES, closeModal, openModal } from '../overlays/modals.js';
 import { closePop, openPop, tgt } from '../overlays/popovers.js';
 import { strengthMeter } from '../pages/settings.js';
+import { t as tr } from '../core/i18n.js';
 
 export const A = {},
   IN = {},
@@ -31,7 +32,7 @@ export function createTask(f) {
   const t = Object.assign(
     {
       project: p.id,
-      title: 'Untitled',
+      title: tr('Untitled'),
       status: 'todo',
       assignee: null,
       priority: 'none',
@@ -56,7 +57,7 @@ export function createTask(f) {
   t.key = f.key || nextKey(p);
   D().tasks.push(t);
   fxSet({ added: t.id });
-  logAct('created', t);
+  logAct(tr('created'), t);
   return t;
 }
 export const RECUR_DAYS = { Daily: 1, Weekly: 7, 'Every 2 weeks': 14, Monthly: 30 };
@@ -71,9 +72,9 @@ export function applyPatch(t, patch) {
       if (nv === 'done') {
         t.completedAt = Date.now();
         t.prevStatus = old;
-        logAct('completed', t);
+        logAct(tr('completed'), t);
         fxSet({ done: t.id });
-      } else logAct('moved', t, `from ${ST[old].name} to ${ST[nv].name}`);
+      } else logAct(tr('moved'), t, tr('from {a} to {b}', { a: tr(ST[old].name), b: tr(ST[nv].name) }));
       if (nv === 'done' && t.recur && t.due) {
         const nd = iso(addD(parse(t.due), RECUR_DAYS[t.recur] || 7));
         const n = createTask({
@@ -88,21 +89,21 @@ export function applyPatch(t, patch) {
           attachments: [],
         });
         delete n.prevStatus;
-        msgs.push(`Next “${t.title}” scheduled for ${fmtDate(nd)}`);
+        msgs.push(tr('Next “{title}” scheduled for {date}', { title: t.title, date: fmtDate(nd) }));
       }
-    } else if (k === 'assignee') logAct('assigned', t, nv ? `to ${mem(nv)?.name}` : '(unassigned)');
-    else if (k === 'priority') logAct('changed priority of', t, `to ${PR[nv].name}`);
-    else if (k === 'due') logAct('changed due date of', t, nv ? `to ${fmtDate(nv)}` : '(cleared)');
-    else if (k === 'start') logAct('changed start date of', t, nv ? `to ${fmtDate(nv)}` : '(cleared)');
+    } else if (k === 'assignee') logAct(tr('assigned'), t, nv ? tr('to {x}', { x: mem(nv)?.name }) : tr('(unassigned)'));
+    else if (k === 'priority') logAct(tr('changed priority of'), t, tr('to {x}', { x: tr(PR[nv].name) }));
+    else if (k === 'due') logAct(tr('changed due date of'), t, nv ? tr('to {x}', { x: fmtDate(nv) }) : tr('(cleared)'));
+    else if (k === 'start') logAct(tr('changed start date of'), t, nv ? tr('to {x}', { x: fmtDate(nv) }) : tr('(cleared)'));
     else if (k === 'project') {
       const p = proj(nv);
       t.key = nextKey(p);
-      logAct('moved', t, `to ${p.name}`);
-    } else if (k === 'labels') logAct('updated labels on', t);
-    else if (k === 'title') logAct('renamed', t, `to “${nv}”`);
-    else if (k === 'recur') logAct('set repeat on', t, nv ? nv.toLowerCase() : 'off');
-    else if (k === 'estimate') logAct('estimated', t, nv || 'none');
-    else if (k === 'deps') logAct('updated dependencies of', t);
+      logAct(tr('moved'), t, tr('to {x}', { x: p.name }));
+    } else if (k === 'labels') logAct(tr('updated labels on'), t);
+    else if (k === 'title') logAct(tr('renamed'), t, tr('to “{x}”', { x: nv }));
+    else if (k === 'recur') logAct(tr('set repeat on'), t, nv ? tr(nv.toLowerCase()) : tr('off'));
+    else if (k === 'estimate') logAct(tr('estimated'), t, nv || tr('none'));
+    else if (k === 'deps') logAct(tr('updated dependencies of'), t);
     t.updated = Date.now();
   }
   return msgs;
@@ -135,12 +136,12 @@ export function restore(snap) {
   save();
   render();
 }
-export async function copy(text, msg = 'Link copied') {
+export async function copy(text, msg = tr('Link copied')) {
   try {
     await navigator.clipboard.writeText(text);
     toast(msg);
   } catch {
-    toast("Copy isn't available here — " + text, { kind: 'info', ms: 6000 });
+    toast(tr("Copy isn't available here — {text}", { text }), { kind: 'info', ms: 6000 });
   }
 }
 export function loadingBtn(id, ms, fn) {
@@ -242,7 +243,7 @@ A.toggleDark = () => {
   save();
   S.ui.palette = null;
   render();
-  toast(effectiveDark() ? 'Dark mode on' : 'Light mode on', { kind: 'info', ms: 1800 });
+  toast(effectiveDark() ? tr('Dark mode on') : tr('Light mode on'), { kind: 'info', ms: 1800 });
 };
 A.setPref = el => {
   S.prefs[el.dataset.k] = el.dataset.v;
@@ -284,9 +285,9 @@ A.popPick = el => {
     mutate(() => {
       sb[k] = v;
       logAct(
-        k === 'assignee' ? 'assigned a subtask on' : 'set a subtask due date on',
+        k === 'assignee' ? tr('assigned a subtask on') : tr('set a subtask due date on'),
         t,
-        k === 'assignee' ? (v ? `to ${mem(v).name}` : '(unassigned)') : v ? fmtDate(v) : '(cleared)',
+        k === 'assignee' ? (v ? tr('to {x}', { x: mem(v).name }) : tr('(unassigned)')) : v ? fmtDate(v) : tr('(cleared)'),
       );
     });
     return;
@@ -298,16 +299,16 @@ A.popPick = el => {
       D().activity.unshift({
         id: uid('a'),
         by: D().me,
-        verb: 'changed status of project',
+        verb: tr('changed status of project'),
         task: null,
         project: pr.id,
         at: Date.now(),
-        extra: 'to ' + PSTAT[v].name,
+        extra: tr('to {x}', { x: tr(PSTAT[v].name) }),
       });
     });
     S.ui.pop = null;
     render();
-    toast(`${pr.name} marked ${PSTAT[v].name}`);
+    toast(tr('{name} marked {status}', { name: pr.name, status: tr(PSTAT[v].name) }));
     return;
   }
   if (p.type === 'role') {
@@ -317,7 +318,7 @@ A.popPick = el => {
     });
     S.ui.pop = null;
     render();
-    toast(`${m.name} is now ${v === 'Admin' ? 'an' : 'a'} ${v}`);
+    toast(tr('{name} is now {role}', { name: m.name, role: tr(v) }));
     return;
   }
   const field = { status: 'status', priority: 'priority', assignee: 'assignee', project: 'project', recur: 'recur', estimate: 'estimate', date: p.field }[
@@ -376,7 +377,7 @@ A.openTask = el => {
   const id = el.dataset.id;
   if (!task(id)) return;
   if (!canSee(proj(task(id).project))) {
-    toast("You don't have access to that task", { kind: 'err' });
+    toast(tr("You don't have access to that task"), { kind: 'err' });
     return;
   }
   if (!S.ui.drawer || !document.activeElement?.closest?.('.drawer')) S.ui.drawerOpener = el.isConnected ? focusKey(el) : S.ui.drawerOpener;
@@ -416,7 +417,7 @@ A._projMove = (el, d) => {
   S.ui.pop = null;
   save();
   render();
-  toast(`Moved ${proj(el.dataset.id).name} ${d < 0 ? 'up' : 'down'}`, { ms: 1600 });
+  toast(tr('Moved {name} {dir}', { name: proj(el.dataset.id).name, dir: tr(d < 0 ? 'up' : 'down') }), { ms: 1600 });
 };
 A.toggleDrawerFull = () => {
   S.ui.drawerFull = !S.ui.drawerFull;
@@ -428,7 +429,8 @@ A.toggleDone = el => {
   const wasDone = t.status === 'done';
   S.ui.pop = null;
   updateTask(t.id, { status: wasDone ? (t.prevStatus && t.prevStatus !== 'done' ? t.prevStatus : 'todo') : 'done' });
-  if (!wasDone && !S.ui.offline) toast(`Completed “${t.title}”`, { action: 'Undo', onAction: () => updateTask(t.id, { status: t.prevStatus || 'todo' }) });
+  if (!wasDone && !S.ui.offline)
+    toast(tr('Completed “{title}”', { title: t.title }), { action: tr('Undo'), onAction: () => updateTask(t.id, { status: t.prevStatus || 'todo' }) });
 };
 A.toggleFavTask = el => {
   const t = task(el.dataset.id);
@@ -436,7 +438,7 @@ A.toggleFavTask = el => {
     t.fav = !t.fav;
   });
   S.ui.pop = null;
-  toast(t.fav ? 'Added to favorites' : 'Removed from favorites', { ms: 1800 });
+  toast(t.fav ? tr('Added to favorites') : tr('Removed from favorites'), { ms: 1800 });
   render();
 };
 A.toggleFavProj = el => {
@@ -446,7 +448,7 @@ A.toggleFavProj = el => {
   });
   S.ui.pop = null;
   render();
-  toast(p.fav ? `Added ${p.name} to favorites` : 'Removed from favorites', { ms: 1800 });
+  toast(p.fav ? tr('Added {name} to favorites', { name: p.name }) : tr('Removed from favorites'), { ms: 1800 });
 };
 A.copyLink = el => {
   S.ui.pop = null;
@@ -464,21 +466,21 @@ A.copyLink = el => {
             : '';
   copy(`https://gr8rstudio.com/${D().ws.url}/${path}`);
 };
-A.copyText = el => copy(el.dataset.text, 'Copied to clipboard');
+A.copyText = el => copy(el.dataset.text, tr('Copied to clipboard'));
 A.copyEmail = el => {
   S.ui.pop = null;
   render();
-  copy(mem(el.dataset.id).email, 'Email copied');
+  copy(mem(el.dataset.id).email, tr('Email copied'));
 };
 A.dupTask = el => {
   const t = task(el.dataset.id);
   S.ui.pop = null;
   let n;
   mutate(() => {
-    n = createTask({ ...JSON.parse(JSON.stringify(t)), id: uid('t'), key: undefined, title: t.title + ' (copy)', created: Date.now(), fav: false });
+    n = createTask({ ...JSON.parse(JSON.stringify(t)), id: uid('t'), key: undefined, title: t.title + tr(' (copy)'), created: Date.now(), fav: false });
     n.key = nextKey(proj(n.project));
   });
-  toast('Task duplicated', { action: 'Open', onAction: () => A.openTask({ dataset: { id: n.id } }) });
+  toast(tr('Task duplicated'), { action: tr('Open'), onAction: () => A.openTask({ dataset: { id: n.id } }) });
 };
 A.archiveTask = el => {
   const t = task(el.dataset.id);
@@ -488,9 +490,9 @@ A.archiveTask = el => {
   mutate(() => {
     t.archived = true;
     t.archivedAt = Date.now();
-    logAct('archived', t);
+    logAct(tr('archived'), t);
   });
-  toast(`Archived “${t.title}”`, { action: 'Undo', onAction: () => restore(snap) });
+  toast(tr('Archived “{title}”', { title: t.title }), { action: tr('Undo'), onAction: () => restore(snap) });
 };
 export function deleteTasks(ids) {
   const set = new Set(ids);
@@ -506,13 +508,33 @@ A.delTask = el => {
   if (!t) return;
   const run = () => {
     const snap = snapshot();
-    if (mutate(() => deleteTasks([t.id]))) toast(`Deleted “${t.title}”`, { action: 'Undo', onAction: () => restore(snap) });
+    if (mutate(() => deleteTasks([t.id]))) toast(tr('Deleted “{title}”', { title: t.title }), { action: tr('Undo'), onAction: () => restore(snap) });
   };
   if (S.prefs.confirmDel === false && !el.dataset.demo) return run();
   confirmDlg({
-    title: 'Delete task?',
-    body: `<b>${esc(t.title)}</b>${t.subtasks.length ? `, its ${t.subtasks.length} subtasks,` : ''} and ${commentsOf(t.id).length} comment${commentsOf(t.id).length === 1 ? '' : 's'} will be permanently deleted.`,
-    ok: 'Delete task',
+    title: tr('Delete task?'),
+    body: t.subtasks.length
+      ? commentsOf(t.id).length === 1
+        ? tr('<b>{title}</b>, its {n} subtasks, and {m} comment will be permanently deleted.', {
+            title: esc(t.title),
+            n: t.subtasks.length,
+            m: commentsOf(t.id).length,
+          })
+        : tr('<b>{title}</b>, its {n} subtasks, and {m} comments will be permanently deleted.', {
+            title: esc(t.title),
+            n: t.subtasks.length,
+            m: commentsOf(t.id).length,
+          })
+      : commentsOf(t.id).length === 1
+        ? tr('<b>{title}</b> and {m} comment will be permanently deleted.', {
+            title: esc(t.title),
+            m: commentsOf(t.id).length,
+          })
+        : tr('<b>{title}</b> and {m} comments will be permanently deleted.', {
+            title: esc(t.title),
+            m: commentsOf(t.id).length,
+          }),
+    ok: tr('Delete task'),
     danger: true,
     run,
   });
@@ -603,7 +625,7 @@ A.submitTask = () => {
   f.title = title;
   f.desc = $('#f-desc')?.value ?? f.desc;
   if (!title) {
-    S.ui.errors.title = 'Give the task a name';
+    S.ui.errors.title = tr('Give the task a name');
     render();
     $('#f-title')?.focus();
     return;
@@ -641,7 +663,7 @@ A.submitTask = () => {
       return;
     S.ui.modals.pop();
     render();
-    toast('Changes saved');
+    toast(tr('Changes saved'));
     return;
   }
   let t;
@@ -656,13 +678,16 @@ A.submitTask = () => {
     Object.assign(f, { title: '', desc: '', subtasks: [], files: [] });
     render();
     setTimeout(() => $('#f-title')?.focus(), 0);
-    toast(`Created ${t.key}`, { ms: 2000 });
+    toast(tr('Created {key}', { key: t.key }), { ms: 2000 });
     return;
   }
   S.ui.modals.pop();
   fxSet({ added: t.id });
   render();
-  toast(`Created ${t.key} in ${proj(t.project).name}`, { action: 'Open', onAction: () => A.openTask({ dataset: { id: t.id } }) });
+  toast(tr('Created {key} in {name}', { key: t.key, name: proj(t.project).name }), {
+    action: tr('Open'),
+    onAction: () => A.openTask({ dataset: { id: t.id } }),
+  });
 };
 
 /* inline composer */
@@ -751,7 +776,7 @@ A.toggleSub = el => {
   if (!s.done) fxSet({ done: s.id });
   mutate(() => {
     s.done = !s.done;
-    logAct(s.done ? 'completed subtask on' : 'reopened subtask on', t, `“${s.title}”`);
+    logAct(s.done ? tr('completed subtask on') : tr('reopened subtask on'), t, `“${s.title}”`);
   });
 };
 A.rmSub = el => {
@@ -768,7 +793,7 @@ KEY.addSub = el => {
   fxSet({ added: nid });
   mutate(() => {
     t.subtasks.push({ id: nid, title: v, done: false });
-    logAct('added subtask to', t, `“${v}”`);
+    logAct(tr('added subtask to'), t, `“${v}”`);
   });
   setTimeout(() => $('#d-sub')?.focus(), 0);
 };
@@ -783,9 +808,9 @@ A.rmAttach = el => {
   const f = t.attachments.find(a => a.id === el.dataset.aid);
   mutate(() => {
     t.attachments = t.attachments.filter(a => a.id !== el.dataset.aid);
-    logAct('removed a file from', t);
+    logAct(tr('removed a file from'), t);
   });
-  toast(`Removed ${f.name}`);
+  toast(tr('Removed {name}', { name: f.name }));
 };
 A.filePreview = el => {
   const t = task(el.dataset.tid);
@@ -800,7 +825,7 @@ A.previewFile = el => {
 export function handleFiles(files, ctx) {
   if (!files || !files.length) return;
   if (S.ui.offline) {
-    toast("Upload failed — you're offline.", { kind: 'err', action: 'Try again', onAction: () => {} });
+    toast(tr("Upload failed — you're offline."), { kind: 'err', action: tr('Try again'), onAction: () => {} });
     return;
   }
   S.ui.uploads = S.ui.uploads || [];
@@ -821,11 +846,11 @@ export function handleFiles(files, ctx) {
         if (up.task) {
           const t = task(up.task);
           t.attachments.push(rec);
-          logAct('added a file to', t, up.name);
+          logAct(tr('added a file to'), t, up.name);
         }
         save();
         render();
-        toast(`Uploaded ${up.name}`);
+        toast(tr('Uploaded {name}', { name: up.name }));
       }
     }, 220);
   });
@@ -883,13 +908,13 @@ A.postComment = el => {
   if (
     mutate(() => {
       D().comments.push({ id: uid('c'), task: id, by: D().me, at: Date.now(), text: txt, re: {} });
-      logAct('commented on', t);
+      logAct(tr('commented on'), t);
       S.ui.drafts[id] = '';
       S.ui.mention = null;
       S.ui.drawerTab = 'comments';
     })
   ) {
-    if (S.ui.route === 'inbox') toast('Reply posted');
+    if (S.ui.route === 'inbox') toast(tr('Reply posted'));
   }
 };
 A.delComment = el => {
@@ -898,7 +923,7 @@ A.delComment = el => {
   mutate(() => {
     D().comments = D().comments.filter(x => x !== c);
   });
-  toast('Comment deleted', { action: 'Undo', onAction: () => restore(snap) });
+  toast(tr('Comment deleted'), { action: tr('Undo'), onAction: () => restore(snap) });
 };
 A.react = el => {
   const c = D().comments.find(x => x.id === el.dataset.id);
@@ -920,7 +945,7 @@ document.addEventListener('mousedown', e => {
   if (cmd === 'createLink') {
     const s = String(getSelection());
     if (/^https?:\/\//.test(s)) document.execCommand('createLink', false, s);
-    else toast('Select a URL starting with https:// to turn it into a link', { kind: 'info' });
+    else toast(tr('Select a URL starting with https:// to turn it into a link'), { kind: 'info' });
   } else document.execCommand(cmd, false, arg ? `<${arg}>` : null);
   const ed = $('#d-desc');
   if (ed) {
@@ -961,18 +986,23 @@ A.bulkSet = el => {
   let v = el.dataset.v || null;
   const ids = [...S.ui.sel];
   S.ui.pop = null;
-  if (mutate(() => ids.forEach(id => applyPatch(task(id), { [f]: v })))) toast(`Updated ${ids.length} task${ids.length > 1 ? 's' : ''}`);
+  if (mutate(() => ids.forEach(id => applyPatch(task(id), { [f]: v }))))
+    toast(ids.length > 1 ? tr('Updated {n} tasks', { n: ids.length }) : tr('Updated {n} task', { n: ids.length }));
 };
 A.bulkDelete = () => {
   const ids = [...S.ui.sel];
   confirmDlg({
-    title: `Delete ${ids.length} task${ids.length > 1 ? 's' : ''}?`,
-    body: 'The selected tasks, their subtasks, and comments will be permanently deleted.',
-    ok: `Delete ${ids.length} task${ids.length > 1 ? 's' : ''}`,
+    title: ids.length > 1 ? tr('Delete {n} tasks?', { n: ids.length }) : tr('Delete {n} task?', { n: ids.length }),
+    body: tr('The selected tasks, their subtasks, and comments will be permanently deleted.'),
+    ok: ids.length > 1 ? tr('Delete {n} tasks', { n: ids.length }) : tr('Delete {n} task', { n: ids.length }),
     danger: true,
     run: () => {
       const snap = snapshot();
-      if (mutate(() => deleteTasks(ids))) toast(`Deleted ${ids.length} tasks`, { action: 'Undo', onAction: () => restore(snap) });
+      if (mutate(() => deleteTasks(ids)))
+        toast(ids.length > 1 ? tr('Deleted {n} tasks', { n: ids.length }) : tr('Deleted {n} task', { n: ids.length }), {
+          action: tr('Undo'),
+          onAction: () => restore(snap),
+        });
     },
   });
 };
@@ -1089,22 +1119,22 @@ A.saveView = el => {
 };
 A.saveViewSubmit = () => {
   const m = S.ui.modals[S.ui.modals.length - 1];
-  const name = $('#sv-name').value.trim() || 'Untitled view';
+  const name = $('#sv-name').value.trim() || tr('Untitled view');
   const type = $('#sv-type').value;
   const sv = { id: uid('v'), project: m.pid, name, type, filters: JSON.parse(JSON.stringify(viewOf('p:' + m.pid).filters)) };
   D().savedViews.push(sv);
   save();
   S.ui.modals.pop();
   go('project', { id: m.pid, tab: 'v:' + sv.id }, { tab: true });
-  toast(`Saved view “${name}”`);
+  toast(tr('Saved view “{name}”', { name }));
 };
 A.renameView = el => {
   const v = D().savedViews.find(x => x.id === el.dataset.id);
   S.ui.pop = null;
   openModal({
     type: 'prompt',
-    title: 'Rename view',
-    label: 'View name',
+    title: tr('Rename view'),
+    label: tr('View name'),
     value: v.name,
     run: val => {
       if (val) {
@@ -1121,7 +1151,7 @@ A.delView = el => {
   save();
   if (S.ui.params.tab === 'v:' + v.id) go('project', { id: v.project, tab: 'list' }, { tab: true });
   else render();
-  toast(`Deleted view “${v.name}”`);
+  toast(tr('Deleted view “{name}”', { name: v.name }));
 };
 
 /* board column menu */
@@ -1153,7 +1183,10 @@ A.colDoneAll = el => {
   }
   const snap = snapshot();
   if (mutate(() => ts.forEach(t => applyPatch(t, { status: 'done' }))))
-    toast(`Marked ${ts.length} tasks as done`, { action: 'Undo', onAction: () => restore(snap) });
+    toast(ts.length > 1 ? tr('Marked {n} tasks as done', { n: ts.length }) : tr('Marked {n} task as done', { n: ts.length }), {
+      action: tr('Undo'),
+      onAction: () => restore(snap),
+    });
 };
 A.colArchive = () => {
   const ts = colTasks(S.ui.pop.key, 'done');
@@ -1167,7 +1200,10 @@ A.colArchive = () => {
       }),
     )
   )
-    toast(`Archived ${ts.length} completed tasks`, { action: 'Undo', onAction: () => restore(snap) });
+    toast(ts.length > 1 ? tr('Archived {n} completed tasks', { n: ts.length }) : tr('Archived {n} completed task', { n: ts.length }), {
+      action: tr('Undo'),
+      onAction: () => restore(snap),
+    });
 };
 A.colSortPrio = el => {
   const ts = colTasks(S.ui.pop.key, el.dataset.id).sort((a, b) => PR[b.priority].w - PR[a.priority].w);
@@ -1269,13 +1305,13 @@ export function createProject(f, tmplId) {
     start: dOff(0),
     fav: false,
     members: [...new Set([D().me, f.lead])],
-    desc: f.desc || 'No description yet.',
+    desc: f.desc || tr('No description yet.'),
     milestones: [],
     last: 0,
   };
   D().projects.push(p);
   D().projOrder.unshift(p.id);
-  D().activity.unshift({ id: uid('a'), by: D().me, verb: 'created project', task: null, project: p.id, at: Date.now(), extra: '' });
+  D().activity.unshift({ id: uid('a'), by: D().me, verb: tr('created project'), task: null, project: p.id, at: Date.now(), extra: '' });
   const tm = TEMPLATES.find(t => t.id === tmplId);
   (tm?.tasks || []).forEach((title, i) =>
     createTask({
@@ -1296,7 +1332,7 @@ A.submitProject = () => {
   f.name = ($('#p-name')?.value || '').trim();
   f.desc = $('#p-desc')?.value || '';
   if (!f.name) {
-    S.ui.errors.pname = 'Give the project a name';
+    S.ui.errors.pname = tr('Give the project a name');
     render();
     $('#p-name')?.focus();
     return;
@@ -1319,7 +1355,7 @@ A.submitProject = () => {
     ) {
       S.ui.modals.pop();
       render();
-      toast('Project updated');
+      toast(tr('Project updated'));
     }
     return;
   }
@@ -1332,25 +1368,34 @@ A.submitProject = () => {
     return;
   S.ui.modals.pop();
   go('project', { id: p.id, tab: f.tmpl === 'blank' ? 'overview' : S.prefs.defaultTab || 'board' });
-  toast(`Created ${p.name}${tasksOf(p.id).length ? ` with ${tasksOf(p.id).length} starter tasks` : ''}`);
+  toast(
+    tr('Created {name}', { name: p.name }) +
+      (tasksOf(p.id).length > 1
+        ? tr(' with {n} starter tasks', { n: tasksOf(p.id).length })
+        : tasksOf(p.id).length === 1
+          ? tr(' with {n} starter task', { n: 1 })
+          : ''),
+  );
 };
 A.dupProject = el => {
   const p = proj(el.dataset.id);
   S.ui.pop = null;
   let n;
   mutate(() => {
-    n = createProject({ ...p, name: p.name + ' copy' }, 'blank');
+    n = createProject({ ...p, name: p.name + tr(' copy') }, 'blank');
     tasksOf(p.id).forEach(t => createTask({ ...JSON.parse(JSON.stringify(t)), id: uid('t'), key: undefined, project: n.id, status: 'todo' }));
   });
-  toast(`Duplicated ${p.name}`, { action: 'Open', onAction: () => go('project', { id: n.id }) });
+  toast(tr('Duplicated {name}', { name: p.name }), { action: tr('Open'), onAction: () => go('project', { id: n.id }) });
 };
 A.archiveProject = el => {
   const p = proj(el.dataset.id);
   S.ui.pop = null;
   confirmDlg({
-    title: `Archive ${p.name}?`,
-    body: 'The project will be hidden from the sidebar and project lists. Tasks, files, and comments are kept, and you can restore it from Settings → Projects.',
-    ok: 'Archive project',
+    title: tr('Archive {name}?', { name: p.name }),
+    body: tr(
+      'The project will be hidden from the sidebar and project lists. Tasks, files, and comments are kept, and you can restore it from Settings → Projects.',
+    ),
+    ok: tr('Archive project'),
     icon: 'archive',
     run: () => {
       const snap = snapshot();
@@ -1361,7 +1406,7 @@ A.archiveProject = el => {
         })
       ) {
         if (S.ui.route === 'project' && S.ui.params.id === p.id) go('projects');
-        toast(`Archived ${p.name}`, { action: 'Undo', onAction: () => restore(snap) });
+        toast(tr('Archived {name}', { name: p.name }), { action: tr('Undo'), onAction: () => restore(snap) });
       }
     },
   });
@@ -1372,16 +1417,19 @@ A.restoreProject = el => {
     p.archived = false;
     p.archivedAt = null;
   });
-  toast(`Restored ${p.name}`);
+  toast(tr('Restored {name}', { name: p.name }));
 };
 A.delProject = el => {
   const p = proj(el.dataset.id);
   S.ui.pop = null;
   const n = tasksOf(p.id).length;
   confirmDlg({
-    title: `Delete ${p.name}?`,
-    body: `This permanently deletes the project and its <b>${n} task${n === 1 ? '' : 's'}</b>, files, and comments for everyone. This can't be undone.`,
-    ok: 'Delete project',
+    title: tr('Delete {name}?', { name: p.name }),
+    body:
+      n === 1
+        ? tr("This permanently deletes the project and its <b>{n} task</b>, files, and comments for everyone. This can't be undone.", { n })
+        : tr("This permanently deletes the project and its <b>{n} tasks</b>, files, and comments for everyone. This can't be undone.", { n }),
+    ok: tr('Delete project'),
     danger: true,
     typeName: p.name,
     run: () => {
@@ -1399,14 +1447,14 @@ A.delProject = el => {
         })
       ) {
         if (S.ui.route === 'project' && S.ui.params.id === p.id) go('projects');
-        toast(`Deleted ${p.name}`, { action: 'Undo', onAction: () => restore(snap) });
+        toast(tr('Deleted {name}', { name: p.name }), { action: tr('Undo'), onAction: () => restore(snap) });
       }
     },
   });
 };
 A.requestAccess = el => {
   const p = proj(el.dataset.id);
-  toast(`Access requested. We'll notify you when ${mem(p?.lead)?.name || 'the owner'} responds.`);
+  toast(tr("Access requested. We'll notify you when {name} responds.", { name: mem(p?.lead)?.name || tr('the owner') }));
 };
 
 /* sharing & invites */
@@ -1428,7 +1476,7 @@ A.shareAdd = el => {
   });
   S.ui.shareQ = '';
   render();
-  toast(`${m.name} can now edit ${p.name}`);
+  toast(tr('{name} can now edit {project}', { name: m.name, project: p.name }));
 };
 A.shareInvite = () => {
   const m = S.ui.modals[S.ui.modals.length - 1];
@@ -1449,11 +1497,11 @@ A.shareInvite = () => {
       });
     S.ui.shareQ = '';
     render();
-    toast(`Shared with ${ex.name}`);
+    toast(tr('Shared with {name}', { name: ex.name }));
     return;
   }
   if (!/^\S+@\S+\.\S+$/.test(v)) {
-    toast('Enter a valid email address, like name@company.com', { kind: 'err' });
+    toast(tr('Enter a valid email address, like name@company.com'), { kind: 'err' });
     return;
   }
   const nm = v
@@ -1469,7 +1517,7 @@ A.shareInvite = () => {
   });
   S.ui.shareQ = '';
   render();
-  toast(`Invitation sent to ${v}`);
+  toast(tr('Invitation sent to {email}', { email: v }));
 };
 IN.sharePerm = el => {
   const p = proj(el.dataset.id);
@@ -1479,13 +1527,13 @@ IN.sharePerm = el => {
     mutate(() => {
       p.members = p.members.filter(x => x !== mid);
     });
-    toast(`Removed ${mem(mid).name}`, { action: 'Undo', onAction: () => restore(snap) });
+    toast(tr('Removed {name}', { name: mem(mid).name }), { action: tr('Undo'), onAction: () => restore(snap) });
   } else {
     mutate(() => {
       p.perms = p.perms || {};
       p.perms[mid] = el.value;
     });
-    toast(`${mem(mid).name}: ${el.value}`, { ms: 1800 });
+    toast(tr('{name}: {perm}', { name: mem(mid).name, perm: tr(el.value) }), { ms: 1800 });
   }
 };
 IN.shareAccess = el => {
@@ -1511,12 +1559,12 @@ A.submitInvite = () => {
     .filter(Boolean);
   const bad = list.filter(e => !/^\S+@\S+\.\S+$/.test(e));
   if (!list.length) {
-    S.ui.errors.invite = 'Enter at least one email address';
+    S.ui.errors.invite = tr('Enter at least one email address');
     render();
     return;
   }
   if (bad.length) {
-    S.ui.errors.invite = `${bad[0]} isn't a valid email address`;
+    S.ui.errors.invite = tr("{email} isn't a valid email address", { email: bad[0] });
     render();
     return;
   }
@@ -1547,14 +1595,14 @@ A.submitInvite = () => {
     S.ui.modals.pop();
     S.ui.errors = {};
     render();
-    toast(`${list.length} invitation${list.length > 1 ? 's' : ''} sent`);
+    toast(list.length > 1 ? tr('{n} invitations sent', { n: list.length }) : tr('{n} invitation sent', { n: list.length }));
   });
 };
-A.copyInviteLink = () => copy(`https://gr8rstudio.com/join/${D().ws.url}-7f3k2`, 'Invite link copied');
+A.copyInviteLink = () => copy(`https://gr8rstudio.com/join/${D().ws.url}-7f3k2`, tr('Invite link copied'));
 A.resendInvite = el => {
   S.ui.pop = null;
   render();
-  toast(`Invite resent to ${mem(el.dataset.id).email}`);
+  toast(tr('Invite resent to {email}', { email: mem(el.dataset.id).email }));
 };
 A.viewProfile = el => go('member', { id: el.dataset.id });
 A.assignToMember = el => {
@@ -1566,9 +1614,15 @@ A.removeMember = el => {
   S.ui.pop = null;
   const n = allTasks().filter(t => t.assignee === m.id && t.status !== 'done').length;
   confirmDlg({
-    title: `Remove ${m.name}?`,
-    body: `${esc(m.name)} will lose access to ${esc(D().ws.name)} immediately.${n ? ` Their <b>${n} open task${n > 1 ? 's' : ''}</b> will become unassigned.` : ''}`,
-    ok: 'Remove member',
+    title: tr('Remove {name}?', { name: m.name }),
+    body:
+      tr('{name} will lose access to {ws} immediately.', { name: esc(m.name), ws: esc(D().ws.name) }) +
+      (n > 1
+        ? tr(' Their <b>{n} open tasks</b> will become unassigned.', { n })
+        : n === 1
+          ? tr(' Their <b>{n} open task</b> will become unassigned.', { n })
+          : ''),
+    ok: tr('Remove member'),
     danger: true,
     icon: 'user-minus',
     run: () => {
@@ -1583,7 +1637,7 @@ A.removeMember = el => {
         })
       ) {
         if (S.ui.route === 'member') go('members');
-        toast(`Removed ${m.name}`, { action: 'Undo', onAction: () => restore(snap) });
+        toast(tr('Removed {name}', { name: m.name }), { action: tr('Undo'), onAction: () => restore(snap) });
       }
     },
   });
@@ -1615,8 +1669,8 @@ A.renameFile = el => {
   S.ui.pop = null;
   openModal({
     type: 'prompt',
-    title: 'Rename file',
-    label: 'File name',
+    title: tr('Rename file'),
+    label: tr('File name'),
     value: f.name,
     run: v => {
       if (v)
@@ -1632,17 +1686,19 @@ A.dupFile = el => {
   S.ui.pop = null;
   mutate(() => {
     const i = D().files.indexOf(f);
-    D().files.splice(i + 1, 0, { ...f, id: uid('f'), name: f.name.replace(/(\.[^.]+)$/, ' copy$1'), at: Date.now(), by: D().me });
+    D().files.splice(i + 1, 0, { ...f, id: uid('f'), name: f.name.replace(/(\.[^.]+)$/, ' ' + tr('copy') + '$1'), at: Date.now(), by: D().me });
   });
-  toast('File duplicated');
+  toast(tr('File duplicated'));
 };
 A.delFile = el => {
   const f = D().files.find(x => x.id === el.dataset.id);
   S.ui.pop = null;
   confirmDlg({
-    title: 'Delete file?',
-    body: `<b>${esc(f.name)}</b> will be removed from the project${f.task ? ' and its task' : ''}.`,
-    ok: 'Delete file',
+    title: tr('Delete file?'),
+    body: f.task
+      ? tr('<b>{name}</b> will be removed from the project and its task.', { name: esc(f.name) })
+      : tr('<b>{name}</b> will be removed from the project.', { name: esc(f.name) }),
+    ok: tr('Delete file'),
     danger: true,
     run: () => {
       const snap = snapshot();
@@ -1652,7 +1708,7 @@ A.delFile = el => {
           if (f.task && task(f.task)) task(f.task).attachments = task(f.task).attachments.filter(a => a.name !== f.name);
         })
       )
-        toast(`Deleted ${f.name}`, { action: 'Undo', onAction: () => restore(snap) });
+        toast(tr('Deleted {name}', { name: f.name }), { action: tr('Undo'), onAction: () => restore(snap) });
     },
   });
 };
@@ -1676,7 +1732,7 @@ A.markAllRead = () => {
   D().notifs.forEach(x => (x.read = true));
   save();
   render();
-  if (n) toast("You're all caught up.");
+  if (n) toast(tr("You're all caught up."));
 };
 A.toggleUnreadOnly = () => {
   S.ui.inboxUnread = !S.ui.inboxUnread;
@@ -1743,7 +1799,7 @@ A.switchWs = el => {
   D().ws = { name: w.name, url: w.name.toLowerCase().replace(/[^a-z0-9]+/g, ''), c: w.c, brand: !!w.brand };
   save();
   go('home');
-  toast(`Switched to ${w.name}`);
+  toast(tr('Switched to {name}', { name: w.name }));
 };
 A.newWorkspace = () => {
   S.ui.pop = null;
@@ -1777,22 +1833,22 @@ A.toggleOffline = () => {
   S.ui.offline = !S.ui.offline;
   S.ui.pop = null;
   render();
-  toast(S.ui.offline ? 'Offline mode on — edits will fail to save' : 'Back online', { kind: S.ui.offline ? 'err' : 'ok' });
+  toast(S.ui.offline ? tr('Offline mode on — edits will fail to save') : tr('Back online'), { kind: S.ui.offline ? 'err' : 'ok' });
 };
 A.retryOnline = el => {
   el.classList.add('is-loading');
   setTimeout(() => {
     S.ui.offline = false;
     render();
-    toast('Reconnected. All changes are synced.');
+    toast(tr('Reconnected. All changes are synced.'));
   }, 700);
 };
 A.resetDemo = () => {
   S.ui.pop = null;
   confirmDlg({
-    title: 'Reset demo data?',
-    body: 'All projects, tasks, and settings in this browser go back to the original sample workspace.',
-    ok: 'Reset data',
+    title: tr('Reset demo data?'),
+    body: tr('All projects, tasks, and settings in this browser go back to the original sample workspace.'),
+    ok: tr('Reset data'),
     danger: true,
     icon: 'rotate-ccw',
     run: () => {
@@ -1802,32 +1858,32 @@ A.resetDemo = () => {
       S.ui.drawer = null;
       save();
       go('home');
-      toast('Demo data restored');
+      toast(tr('Demo data restored'));
     },
   });
 };
 A.toastInfo = el => toast(el.dataset.msg, { kind: 'info' });
 A.demoToast = el => {
   const v = el.dataset.v;
-  if (v === 'err') toast("Your changes couldn't be saved.", { kind: 'err', action: 'Try again', onAction: () => toast('Saved') });
+  if (v === 'err') toast(tr("Your changes couldn't be saved."), { kind: 'err', action: tr('Try again'), onAction: () => toast(tr('Saved')) });
   else if (v === 'retry') {
-    toast('Retrying…', { kind: 'info', ms: 1200 });
-    setTimeout(() => toast('Loaded successfully'), 1300);
-  } else toast('Moved “Create homepage wireframes” to Review', { action: 'Undo', onAction: () => toast('Undone', { kind: 'info' }) });
+    toast(tr('Retrying…'), { kind: 'info', ms: 1200 });
+    setTimeout(() => toast(tr('Loaded successfully')), 1300);
+  } else toast(tr('Moved “Create homepage wireframes” to Review'), { action: tr('Undo'), onAction: () => toast(tr('Undone'), { kind: 'info' }) });
 };
 A.demoConfirm = () =>
   confirmDlg({
-    title: 'Archive Marketing Website?',
-    body: 'The project will be hidden from the sidebar. You can restore it any time.',
-    ok: 'Archive project',
+    title: tr('Archive Marketing Website?'),
+    body: tr('The project will be hidden from the sidebar. You can restore it any time.'),
+    ok: tr('Archive project'),
     icon: 'archive',
-    run: () => toast('This was a preview — nothing was archived', { kind: 'info' }),
+    run: () => toast(tr('This was a preview — nothing was archived'), { kind: 'info' }),
   });
 A.demoLoad = el => {
   el.classList.add('is-loading');
   setTimeout(() => {
     el.classList.remove('is-loading');
-    toast('Loaded');
+    toast(tr('Loaded'));
   }, 1400);
 };
 A.reloadPage = () => {
@@ -1875,14 +1931,14 @@ IN.prefToggle = el => {
 IN.npToggle = el => {
   D().notifPrefs[el.dataset.k] = el.checked;
   save();
-  toast('Notification preferences saved', { ms: 1500 });
+  toast(tr('Notification preferences saved'), { ms: 1500 });
 };
 IN.prefSel = el => {
   const k = el.dataset.k;
   S.prefs[k] = k === 'weekStart' ? +el.value : el.value;
   save();
   render();
-  toast('Preference saved', { ms: 1500 });
+  toast(tr('Preference saved'), { ms: 1500 });
 };
 A.wsColor = el => {
   D().ws.c = el.dataset.v;
@@ -1896,7 +1952,7 @@ A.saveWorkspace = () => {
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, '-');
   if (!n) {
-    toast("Workspace name can't be empty", { kind: 'err' });
+    toast(tr("Workspace name can't be empty"), { kind: 'err' });
     return;
   }
   loadingBtn('ws-save', 600, () => {
@@ -1909,14 +1965,14 @@ A.saveWorkspace = () => {
         if (w) w.name = n;
       })
     )
-      toast('Workspace settings saved');
+      toast(tr('Workspace settings saved'));
   });
 };
 A.delWorkspace = () =>
   confirmDlg({
-    title: `Delete ${D().ws.name}?`,
-    body: 'Every project, task, file, and comment in this workspace will be permanently deleted for all members.',
-    ok: 'Delete workspace',
+    title: tr('Delete {name}?', { name: D().ws.name }),
+    body: tr('Every project, task, file, and comment in this workspace will be permanently deleted for all members.'),
+    ok: tr('Delete workspace'),
     danger: true,
     typeName: D().ws.name,
     run: () => {
@@ -1925,7 +1981,7 @@ A.delWorkspace = () =>
       save();
       S.ui.auth = 'login';
       render();
-      toast('Workspace deleted. Demo data was restored for this prototype.', { kind: 'info', ms: 5000 });
+      toast(tr('Workspace deleted. Demo data was restored for this prototype.'), { kind: 'info', ms: 5000 });
     },
   });
 A.avColor = el => {
@@ -1936,7 +1992,7 @@ A.avColor = el => {
 A.saveProfile = () => {
   const n = $('#pf-name').value.trim();
   if (!n) {
-    S.ui.errors.pname2 = 'Enter your name';
+    S.ui.errors.pname2 = tr('Enter your name');
     render();
     return;
   }
@@ -1951,7 +2007,7 @@ A.saveProfile = () => {
         me().title = tt;
       })
     )
-      toast('Profile updated');
+      toast(tr('Profile updated'));
   });
 };
 IN.pwStrength = el => {
@@ -1968,9 +2024,9 @@ A.savePassword = () => {
     nw = $('#pw-new').value,
     cf = $('#pw-conf').value;
   S.ui.pwDone = false;
-  if (!cur) e.pwCur = 'Enter your current password';
-  if (nw.length < 10 || !/[0-9\W]/.test(nw)) e.pwNew = 'Use at least 10 characters, including a number or symbol';
-  if (nw !== cf) e.pwConf = "Passwords don't match";
+  if (!cur) e.pwCur = tr('Enter your current password');
+  if (nw.length < 10 || !/[0-9\W]/.test(nw)) e.pwNew = tr('Use at least 10 characters, including a number or symbol');
+  if (nw !== cf) e.pwConf = tr("Passwords don't match");
   if (Object.keys(e).length) {
     render();
     return;
@@ -1979,27 +2035,27 @@ A.savePassword = () => {
     S.ui.pwDone = true;
     S.ui.pwNew = '';
     render();
-    toast('Password updated');
+    toast(tr('Password updated'));
   });
 };
 A.revokeSession = el => {
   mutate(() => {
     D().sessions = D().sessions.filter(s => s.id !== el.dataset.id);
   });
-  toast('Session signed out');
+  toast(tr('Session signed out'));
 };
 A.revokeAll = () =>
   confirmDlg({
-    title: 'Sign out of all other sessions?',
-    body: "You'll stay signed in on this device. Other devices will need to sign in again.",
-    ok: 'Sign out others',
+    title: tr('Sign out of all other sessions?'),
+    body: tr("You'll stay signed in on this device. Other devices will need to sign in again."),
+    ok: tr('Sign out others'),
     danger: true,
     icon: 'log-out',
     run: () => {
       mutate(() => {
         D().sessions = D().sessions.filter(s => s.cur);
       });
-      toast('Signed out of other sessions');
+      toast(tr('Signed out of other sessions'));
     },
   });
 A.setup2fa = () => {
@@ -2014,7 +2070,7 @@ A.cancel2fa = () => {
 A.verify2fa = () => {
   const v = $('#tfa-code').value.trim();
   if (!/^\d{6}$/.test(v)) {
-    S.ui.errors.tfa = 'Enter the 6-digit code from your app';
+    S.ui.errors.tfa = tr('Enter the 6-digit code from your app');
     render();
     return;
   }
@@ -2023,35 +2079,39 @@ A.verify2fa = () => {
     D().tfa = true;
     S.ui.tfaSetup = false;
   });
-  toast('Two-factor authentication enabled');
+  toast(tr('Two-factor authentication enabled'));
 };
 A.disable2fa = () =>
   confirmDlg({
-    title: 'Turn off two-factor authentication?',
-    body: 'Your account will be protected by your password only.',
-    ok: 'Turn off',
+    title: tr('Turn off two-factor authentication?'),
+    body: tr('Your account will be protected by your password only.'),
+    ok: tr('Turn off'),
     danger: true,
     icon: 'shield-off',
     run: () => {
       mutate(() => {
         D().tfa = false;
       });
-      toast('Two-factor authentication turned off');
+      toast(tr('Two-factor authentication turned off'));
     },
   });
 A.changePlan = el => {
   const v = el.dataset.v;
   const price = { Free: 0, Team: 12, Business: 24 }[v];
   confirmDlg({
-    title: `${v === 'Free' ? 'Downgrade' : 'Upgrade'} to ${v}?`,
-    body: `${D().members.length} members × $${price}/month = <b>$${D().members.length * price}/month</b>, prorated from today and billed to Visa ending 4242.`,
-    ok: v === 'Free' ? 'Downgrade' : `Upgrade to ${v}`,
+    title: tr(v === 'Free' ? 'Downgrade to {plan}?' : 'Upgrade to {plan}?', { plan: v }),
+    body: tr('{n} members × ${price}/month = <b>${total}/month</b>, prorated from today and billed to Visa ending 4242.', {
+      n: D().members.length,
+      price,
+      total: D().members.length * price,
+    }),
+    ok: v === 'Free' ? tr('Downgrade') : tr('Upgrade to {plan}', { plan: v }),
     icon: 'gem',
     run: () => {
       mutate(() => {
         D().plan = v;
       });
-      toast(`You're now on the ${v} plan`);
+      toast(tr("You're now on the {plan} plan", { plan: v }));
     },
   });
 };
@@ -2086,20 +2146,20 @@ A.doLogin = () => {
   const em = $('#l-email').value.trim(),
     pw = $('#l-pw').value;
   S.ui.af.email = em;
-  if (!em) e.email = 'Enter your email address';
-  else if (!EMAIL_RE.test(em)) e.email = 'Enter a valid email, like name@company.com';
-  if (!pw) e.pw = 'Enter your password';
+  if (!em) e.email = tr('Enter your email address');
+  else if (!EMAIL_RE.test(em)) e.email = tr('Enter a valid email, like name@company.com');
+  if (!pw) e.pw = tr('Enter your password');
   if (Object.keys(e).length) {
     render();
     (e.email ? $('#l-email') : $('#l-pw'))?.focus();
     if (!e.email) $('#l-pw').value = pw;
     return;
   }
-  loadingBtn('login-btn', 750, () => enterApp(`Signed in as ${em}`));
+  loadingBtn('login-btn', 750, () => enterApp(tr('Signed in as {email}', { email: em })));
 };
 A.socialAuth = el => {
   el.classList.add('is-loading');
-  setTimeout(() => enterApp(`Signed in with ${el.dataset.v}`), 800);
+  setTimeout(() => enterApp(tr('Signed in with {provider}', { provider: el.dataset.v })), 800);
 };
 A.doSignup = () => {
   const e = (S.ui.errors = {});
@@ -2108,9 +2168,9 @@ A.doSignup = () => {
     pw = $('#s-pw').value;
   S.ui.af.name = nm;
   S.ui.af.email = em;
-  if (!nm) e.name = 'Enter your name';
-  if (!EMAIL_RE.test(em)) e.email = 'Enter a valid work email';
-  if (pw.length < 10 || !/[0-9\W]/.test(pw)) e.pw = 'Use at least 10 characters, including a number or symbol';
+  if (!nm) e.name = tr('Enter your name');
+  if (!EMAIL_RE.test(em)) e.email = tr('Enter a valid work email');
+  if (pw.length < 10 || !/[0-9\W]/.test(pw)) e.pw = tr('Use at least 10 characters, including a number or symbol');
   if (Object.keys(e).length) {
     render();
     $('#s-email').value = em;
@@ -2139,8 +2199,8 @@ A.resend = el => {
   if (el.dataset.v === 'verify') {
     startResend();
     render();
-    toast(`Verification email sent to ${S.ui.af.email}`);
-  } else toast(`Reset link sent to ${S.ui.af.email}`);
+    toast(tr('Verification email sent to {email}', { email: S.ui.af.email }));
+  } else toast(tr('Reset link sent to {email}', { email: S.ui.af.email }));
 };
 A.verified = () => {
   S.ui.auth = 'onboarding';
@@ -2154,7 +2214,7 @@ A.doForgot = () => {
   S.ui.af.email = em;
   S.ui.errors = {};
   if (!EMAIL_RE.test(em)) {
-    S.ui.errors.email = 'Enter the email you use to sign in';
+    S.ui.errors.email = tr('Enter the email you use to sign in');
     render();
     return;
   }
@@ -2167,8 +2227,8 @@ A.doReset = () => {
   const a = $('#r-pw').value,
     b = $('#r-pw2').value;
   const e = (S.ui.errors = {});
-  if (a.length < 10 || !/[0-9\W]/.test(a)) e.pw = 'Use at least 10 characters, including a number or symbol';
-  if (a !== b) e.pw2 = "Passwords don't match";
+  if (a.length < 10 || !/[0-9\W]/.test(a)) e.pw = tr('Use at least 10 characters, including a number or symbol');
+  if (a !== b) e.pw2 = tr("Passwords don't match");
   if (Object.keys(e).length) {
     render();
     return;
@@ -2222,20 +2282,20 @@ A.onbBack = () => {
 A.onbNext = el => {
   const o = S.ui.onbData;
   if (S.ui.onb === 1 && !o.ws.trim()) {
-    S.ui.errors.ws = 'Name your workspace to continue';
+    S.ui.errors.ws = tr('Name your workspace to continue');
     render();
     $('#o-ws')?.focus();
     return;
   }
   if (S.ui.onb === 3 && !o.proj.trim()) {
-    toast('Give your project a name', { kind: 'err' });
+    toast(tr('Give your project a name'), { kind: 'err' });
     return;
   }
   if (S.ui.onb === 4 && el.dataset.skip) o.invites = '';
   if (S.ui.onb === 4 && !el.dataset.skip) {
     const bad = (o.invites || '').split(',').filter(x => x && !EMAIL_RE.test(x));
     if (bad.length) {
-      toast(`${bad[0]} isn't a valid email address`, { kind: 'err' });
+      toast(tr("{email} isn't a valid email address", { email: bad[0] }), { kind: 'err' });
       return;
     }
   }
@@ -2265,7 +2325,7 @@ A.onbFinish = () => {
         color: 'indigo',
         team: me().team,
         lead: D().me,
-        desc: `Created during setup from the ${tm.name} template.`,
+        desc: tr('Created during setup from the {template} template.', { template: tm.name }),
       },
       tm.id,
     );
@@ -2289,5 +2349,5 @@ A.onbFinish = () => {
   });
   S.ui.auth = null;
   go('project', { id: p.id, tab: S.prefs.defaultTab });
-  toast(`Welcome to ${D().ws.name}`);
+  toast(tr('Welcome to {name}', { name: D().ws.name }));
 };

@@ -8,6 +8,7 @@ import { mutate, toast } from '../ui/toast.js';
 import { go, render } from '../shell/render.js';
 import { openModal } from '../overlays/modals.js';
 import { A, IN, confirmDlg, restore, snapshot } from './actions.js';
+import { t } from '../core/i18n.js';
 
 A.newTeam = () => {
   S.ui.pop = null;
@@ -54,70 +55,70 @@ A.submitTeam = () => {
   f.name = ($('#tm-name')?.value || '').trim();
   f.desc = ($('#tm-desc')?.value || '').trim();
   if (!f.name) {
-    S.ui.errors.tname = 'Give the team a name';
+    S.ui.errors.tname = t('Give the team a name');
     render();
     $('#tm-name')?.focus();
     return;
   }
   if (teamsList().some(t => t.name.toLowerCase() === f.name.toLowerCase() && t.id !== m.edit)) {
-    S.ui.errors.tname = `A team called “${f.name}” already exists`;
+    S.ui.errors.tname = t('A team called “{name}” already exists', { name: f.name });
     render();
     $('#tm-name')?.focus();
     return;
   }
-  let t;
+  let tm;
   const ok = mutate(() => {
     if (m.edit) {
-      t = team(m.edit);
-      Object.assign(t, { name: f.name, desc: f.desc, icon: f.icon, c: PCOLORS[f.color] });
+      tm = team(m.edit);
+      Object.assign(tm, { name: f.name, desc: f.desc, icon: f.icon, c: PCOLORS[f.color] });
       D().members.forEach(x => {
-        if (x.team === t.id && !f.members.includes(x.id)) x.team = '';
+        if (x.team === tm.id && !f.members.includes(x.id)) x.team = '';
       });
     } else {
-      t = { id: uid('tm'), name: f.name, desc: f.desc || 'No description yet.', icon: f.icon, c: PCOLORS[f.color] };
-      teamsList().push(t);
+      tm = { id: uid('tm'), name: f.name, desc: f.desc || t('No description yet.'), icon: f.icon, c: PCOLORS[f.color] };
+      teamsList().push(tm);
     }
     f.members.forEach(id => {
       const x = mem(id);
-      if (x) x.team = t.id;
+      if (x) x.team = tm.id;
     });
   });
   if (!ok) return;
   S.ui.modals.pop();
   if (m.edit) {
     render();
-    toast(`Saved ${t.name}`);
+    toast(t('Saved {name}', { name: tm.name }));
   } else {
-    go('team', { id: t.id });
-    toast(`Created ${t.name}`);
+    go('team', { id: tm.id });
+    toast(t('Created {name}', { name: tm.name }));
   }
 };
 A.delTeam = el => {
-  const t = team(el.dataset.id);
-  const n = D().members.filter(x => x.team === t.id).length;
-  const np = D().projects.filter(p => p.team === t.id).length;
+  const tm = team(el.dataset.id);
+  const n = D().members.filter(x => x.team === tm.id).length;
+  const np = D().projects.filter(p => p.team === tm.id).length;
   S.ui.modals.pop();
   confirmDlg({
-    title: `Delete ${t.name}?`,
-    body: `${n ? `<b>${n} member${n > 1 ? 's' : ''}</b> will have no team` : 'The team has no members'}${np ? ` and <b>${np} project${np > 1 ? 's' : ''}</b> will need a new team` : ''}. People and projects are not deleted.`,
-    ok: 'Delete team',
+    title: t('Delete {name}?', { name: tm.name }),
+    body: `${n ? (n > 1 ? t('<b>{n} members</b> will have no team', { n }) : t('<b>{n} member</b> will have no team', { n })) : t('The team has no members')}${np ? (np > 1 ? t(' and <b>{n} projects</b> will need a new team', { n: np }) : t(' and <b>{n} project</b> will need a new team', { n: np })) : ''}${t('. People and projects are not deleted.')}`,
+    ok: t('Delete team'),
     danger: true,
     icon: 'users',
     run: () => {
       const snap = snapshot();
       if (
         mutate(() => {
-          D().teams = teamsList().filter(x => x !== t);
+          D().teams = teamsList().filter(x => x !== tm);
           D().members.forEach(x => {
-            if (x.team === t.id) x.team = '';
+            if (x.team === tm.id) x.team = '';
           });
           D().projects.forEach(p => {
-            if (p.team === t.id) p.team = '';
+            if (p.team === tm.id) p.team = '';
           });
         })
       ) {
         if (S.ui.route === 'team') go('teams');
-        toast(`Deleted ${t.name}`, { action: 'Undo', onAction: () => restore(snap) });
+        toast(t('Deleted {name}', { name: tm.name }), { action: t('Undo'), onAction: () => restore(snap) });
       }
     },
   });
