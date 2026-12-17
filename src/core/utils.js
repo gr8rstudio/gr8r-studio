@@ -1,6 +1,7 @@
 /* =====================================================================
    QUIRE — core: utils, icons, seed data, store, render loop, events
    ===================================================================== */
+import { isPt } from './i18n.js';
 // Web fonts load without blocking first paint (the link starts as media=print).
 document.querySelectorAll('link[data-font]').forEach(l => {
   l.media = 'all';
@@ -37,10 +38,25 @@ export const addD = (d, n) => {
 };
 export const dOff = n => iso(addD(TODAY, n));
 export const diffD = (a, b) => Math.round((sod(a) - sod(b)) / DAY);
-export const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-export const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const EN_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const EN_MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const EN_WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const EN_WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const PT_MON = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const PT_MONL = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const PT_WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const PT_WDL = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+/* Live bindings: reassigned from preferences on every render (core/theme.js), like dateFormat below. */
+export let MON = EN_MON;
+export let MONL = EN_MONL;
+export let WD = EN_WD;
+export let WDL = EN_WDL;
+export function setDateNames(pt) {
+  MON = pt ? PT_MON : EN_MON;
+  MONL = pt ? PT_MONL : EN_MONL;
+  WD = pt ? PT_WD : EN_WD;
+  WDL = pt ? PT_WDL : EN_WDL;
+}
 /* Set from preferences on every render (core/theme.js), so utils never depends on the store. */
 export let dateFormat = 'MMM d';
 export function setDateFormat(f) {
@@ -58,27 +74,27 @@ export function fmtDate(s, long) {
 export function relDate(s) {
   if (!s) return '';
   const n = diffD(parse(s), TODAY);
-  if (n === 0) return 'Today';
-  if (n === 1) return 'Tomorrow';
-  if (n === -1) return 'Yesterday';
+  if (n === 0) return isPt() ? 'Hoje' : 'Today';
+  if (n === 1) return isPt() ? 'Amanhã' : 'Tomorrow';
+  if (n === -1) return isPt() ? 'Ontem' : 'Yesterday';
   if (n > 1 && n < 7) return WD[parse(s).getDay()];
   return fmtDate(s);
 }
 export function ago(ts) {
   const m = Math.round((Date.now() - ts) / 6e4);
-  if (m < 1) return 'just now';
-  if (m < 60) return m + 'm ago';
+  if (m < 1) return isPt() ? 'agora mesmo' : 'just now';
+  if (m < 60) return isPt() ? 'há ' + m + ' min' : m + 'm ago';
   const h = Math.round(m / 60);
-  if (h < 24) return h + 'h ago';
+  if (h < 24) return isPt() ? 'há ' + h + ' h' : h + 'h ago';
   const d = Math.round(h / 24);
-  if (d < 7) return d + 'd ago';
+  if (d < 7) return isPt() ? 'há ' + d + ' d' : d + 'd ago';
   return fmtDate(iso(new Date(ts)));
 }
 export const minsAgo = m => Date.now() - m * 6e4;
 export function dayBucket(ts) {
   const n = diffD(new Date(ts), TODAY);
-  if (n === 0) return 'Today';
-  if (n === -1) return 'Yesterday';
-  if (n > -7) return 'This week';
-  return 'Earlier';
+  if (n === 0) return isPt() ? 'Hoje' : 'Today';
+  if (n === -1) return isPt() ? 'Ontem' : 'Yesterday';
+  if (n > -7) return isPt() ? 'Esta semana' : 'This week';
+  return isPt() ? 'Anteriores' : 'Earlier';
 }

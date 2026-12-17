@@ -1,5 +1,6 @@
 /* ---------- HOME ---------- */
 import { DAY, MONL, TODAY, WDL, diffD, esc, fmtDate, parse } from '../core/utils.js';
+import { t } from '../core/i18n.js';
 import { ic } from '../core/icons.js';
 import { D, S, allTasks, canSee, isOver, pColor, progressOf, proj, visibleProjects } from '../core/store.js';
 import { av, avStack, empty, pIcon, pStatus, prIcon, progBar } from '../ui/helpers.js';
@@ -8,7 +9,7 @@ import { actHtml, miniRow } from '../components/task-list.js';
 
 export function pageHome() {
   const h = new Date().getHours();
-  const greet = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const greet = t(h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
   const all = allTasks();
   const mineAll = all.filter(t => t.assignee === D().me);
   const activeP = visibleProjects().filter(p => canSee(p) && p.status !== 'complete');
@@ -35,20 +36,20 @@ export function pageHome() {
     );
     return { lab, ts };
   };
-  const dls = [dl('Today', 0, 0), dl('Tomorrow', 1, 1), dl('This week', 2, 7)];
+  const dls = [dl(t('Today'), 0, 0), dl(t('Tomorrow'), 1, 1), dl(t('This week'), 2, 7)];
   return `<div class="page">
-    <div class="ph"><div><h1>${greet}, ${esc(S.prefs.name.split(' ')[0])}</h1><p><span class="num">${WDL[TODAY.getDay()]}, ${MONL[TODAY.getMonth()]} ${TODAY.getDate()}</span> · Here's what's happening across your workspace.</p></div>
-      <div class="acts"><button class="btn btn-secondary hide-m" data-a="invite">${ic('user-plus', 14)}Invite member</button><button class="btn btn-secondary hide-m" data-a="newProject">${ic('folder-plus', 14)}New project</button><button class="btn btn-primary" data-a="newTask">${ic('plus', 14)}New task</button></div></div>
+    <div class="ph"><div><h1>${greet}, ${esc(S.prefs.name.split(' ')[0])}</h1><p><span class="num">${WDL[TODAY.getDay()]}, ${MONL[TODAY.getMonth()]} ${TODAY.getDate()}</span> · ${t("Here's what's happening across your workspace.")}</p></div>
+      <div class="acts"><button class="btn btn-secondary hide-m" data-a="invite">${ic('user-plus', 14)}${t('Invite member')}</button><button class="btn btn-secondary hide-m" data-a="newProject">${ic('folder-plus', 14)}${t('New project')}</button><button class="btn btn-primary" data-a="newTask">${ic('plus', 14)}${t('New task')}</button></div></div>
     <div class="stats" style="margin-bottom:16px">
-      <button class="stat" data-a="go" data-r="projects"><span class="k">${ic('folder-kanban', 14)}Active projects</span><span class="v">${activeP.length}</span><span class="d">${activeP.filter(p => p.status === 'risk').length} at risk</span></button>
-      <button class="stat" data-a="goTasks" data-f="open"><span class="k">${ic('circle-dashed', 14)}Open tasks</span><span class="v">${open.length}</span><span class="d">${open.filter(t => t.assignee === D().me).length} assigned to you</span></button>
-      <button class="stat" data-a="goTasks" data-f="done"><span class="k">${ic('circle-check', 14)}Completed</span><span class="v">${doneWk.length}</span><span class="d up">this week</span></button>
-      <button class="stat" data-a="goTasks" data-f="overdue"><span class="k">${ic('clock-alert', 14)}Overdue</span><span class="v" style="${over.length ? 'color:var(--red)' : ''}">${over.length}</span><span class="d ${over.length ? 'bad' : ''}">${over.length ? 'need attention' : 'all on track'}</span></button>
+      <button class="stat" data-a="go" data-r="projects"><span class="k">${ic('folder-kanban', 14)}${t('Active projects')}</span><span class="v">${activeP.length}</span><span class="d">${t('{n} at risk', { n: activeP.filter(p => p.status === 'risk').length })}</span></button>
+      <button class="stat" data-a="goTasks" data-f="open"><span class="k">${ic('circle-dashed', 14)}${t('Open tasks')}</span><span class="v">${open.length}</span><span class="d">${t('{n} assigned to you', { n: open.filter(x => x.assignee === D().me).length })}</span></button>
+      <button class="stat" data-a="goTasks" data-f="done"><span class="k">${ic('circle-check', 14)}${t('Completed')}</span><span class="v">${doneWk.length}</span><span class="d up">${t('this week')}</span></button>
+      <button class="stat" data-a="goTasks" data-f="overdue"><span class="k">${ic('clock-alert', 14)}${t('Overdue')}</span><span class="v" style="${over.length ? 'color:var(--red)' : ''}">${over.length}</span><span class="d ${over.length ? 'bad' : ''}">${over.length ? t('need attention') : t('all on track')}</span></button>
     </div>
     <div class="grid2">
       <div class="stack">
         <section class="panel" aria-labelledby="h-mytasks">
-          <div class="panel-h"><h2 id="h-mytasks">My tasks</h2>
+          <div class="panel-h"><h2 id="h-mytasks">${t('My tasks')}</h2>
             <div class="acts"><div class="seg" role="tablist">${[
               ['upcoming', 'Upcoming'],
               ['overdue', 'Overdue'],
@@ -56,16 +57,16 @@ export function pageHome() {
             ]
               .map(
                 ([k, n]) =>
-                  `<button role="tab" class="${tab === k ? 'on' : ''}" data-a="set" data-k="homeTab" data-v="${k}">${n} <span class="faint">${lists[k].length}</span></button>`,
+                  `<button role="tab" class="${tab === k ? 'on' : ''}" data-a="set" data-k="homeTab" data-v="${k}">${t(n)} <span class="faint">${lists[k].length}</span></button>`,
               )
               .join('')}</div>
-            <button class="ibtn ibtn-sm" data-a="go" data-r="mytasks" data-tip="Open My Tasks" aria-label="Open My Tasks">${ic('arrow-up-right', 15)}</button></div></div>
-          ${cur.length ? cur.map(t => miniRow(t, { av: false })).join('') : empty(tab === 'overdue' ? 'circle-check' : 'list-checks', tab === 'overdue' ? 'Nothing overdue' : 'No tasks here', tab === 'overdue' ? 'Every task assigned to you is on schedule.' : 'Add a task to get things moving.', '', 'sm')}
-          ${lists[tab].length > 7 ? `<button class="addrow" style="padding-left:14px;border-top:1px solid var(--divider);border-bottom:0" data-a="go" data-r="mytasks">View all ${lists[tab].length} tasks ${ic('arrow-right', 13)}</button>` : ''}
+            <button class="ibtn ibtn-sm" data-a="go" data-r="mytasks" data-tip="${t('Open My Tasks')}" aria-label="${t('Open My Tasks')}">${ic('arrow-up-right', 15)}</button></div></div>
+          ${cur.length ? cur.map(t => miniRow(t, { av: false })).join('') : empty(tab === 'overdue' ? 'circle-check' : 'list-checks', tab === 'overdue' ? t('Nothing overdue') : t('No tasks here'), tab === 'overdue' ? t('Every task assigned to you is on schedule.') : t('Add a task to get things moving.'), '', 'sm')}
+          ${lists[tab].length > 7 ? `<button class="addrow" style="padding-left:14px;border-top:1px solid var(--divider);border-bottom:0" data-a="go" data-r="mytasks">${t('View all {n} tasks', { n: lists[tab].length })} ${ic('arrow-right', 13)}</button>` : ''}
         </section>
         <section class="panel">
-          <div class="panel-h"><h2>Project progress</h2><div class="acts"><button class="btn btn-sm btn-ghost" data-a="go" data-r="projects">All projects</button></div></div>
-          <div style="overflow-x:auto"><table class="perm-t" style="min-width:560px"><thead><tr><th style="padding-left:14px">Project</th><th style="text-align:left">Status</th><th style="text-align:left;width:26%">Progress</th><th style="text-align:left">Due</th><th style="text-align:right;padding-right:14px">Team</th></tr></thead><tbody>
+          <div class="panel-h"><h2>${t('Project progress')}</h2><div class="acts"><button class="btn btn-sm btn-ghost" data-a="go" data-r="projects">${t('All projects')}</button></div></div>
+          <div style="overflow-x:auto"><table class="perm-t" style="min-width:560px"><thead><tr><th style="padding-left:14px">${t('Project')}</th><th style="text-align:left">${t('Status')}</th><th style="text-align:left;width:26%">${t('Progress')}</th><th style="text-align:left">${t('Due')}</th><th style="text-align:right;padding-right:14px">${t('Team')}</th></tr></thead><tbody>
           ${activeP
             .filter(canSee)
             .map(p => {
@@ -78,7 +79,7 @@ export function pageHome() {
       </div>
       <div class="stack">
         <section class="panel">
-          <div class="panel-h"><h2>Upcoming deadlines</h2><div class="acts"><button class="btn btn-sm btn-ghost" data-a="go" data-r="calendar">${ic('calendar', 13)}Calendar</button></div></div>
+          <div class="panel-h"><h2>${t('Upcoming deadlines')}</h2><div class="acts"><button class="btn btn-sm btn-ghost" data-a="go" data-r="calendar">${ic('calendar', 13)}${t('Calendar')}</button></div></div>
           <div class="panel-b" style="padding-bottom:6px">
           ${dls
             .map(
@@ -91,15 +92,16 @@ export function pageHome() {
                       t =>
                         `<div class="row" style="height:30px;cursor:pointer;gap:8px;font-size:13px" data-a="openTask" data-id="${t.id}"><span class="pdot" style="--c:${pColor(proj(t.project))}"></span><span class="trunc grow">${esc(t.title)}</span>${prIcon(t.priority, 13)}${av(t.assignee, 'sm')}</div>`,
                     )
-                    .join('') + (g.ts.length > 4 ? `<div class="faint" style="font-size:11.5px;padding-left:16px">+${g.ts.length - 4} more</div>` : '')
-                : `<div class="faint" style="font-size:12.5px;padding:4px 0 2px">Nothing due</div>`
+                    .join('') +
+                  (g.ts.length > 4 ? `<div class="faint" style="font-size:11.5px;padding-left:16px">${t('+{n} more', { n: g.ts.length - 4 })}</div>` : '')
+                : `<div class="faint" style="font-size:12.5px;padding:4px 0 2px">${t('Nothing due')}</div>`
             }</div>`,
             )
             .join('')}
           </div>
         </section>
         <section class="panel">
-          <div class="panel-h"><h2>Recent activity</h2><div class="acts"><button class="btn btn-sm btn-ghost" data-a="go" data-r="activity">View all</button></div></div>
+          <div class="panel-h"><h2>${t('Recent activity')}</h2><div class="acts"><button class="btn btn-sm btn-ghost" data-a="go" data-r="activity">${t('View all')}</button></div></div>
           <div class="panel-b feed lined">${D()
             .activity.slice(0, 7)
             .map(a => actHtml(a, { proj: true }))
