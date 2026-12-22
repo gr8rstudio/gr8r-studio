@@ -1,7 +1,7 @@
 /* =====================================================================
    COMPLETION: teams (create / edit / delete), subtask detail view, archive
    ===================================================================== */
-import { tr } from '../core/i18n.js';
+import { tr, trc } from '../core/i18n.js';
 import { esc } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { PCOLORS, PICONS } from '../core/constants.js';
@@ -26,11 +26,11 @@ export function teamModal(m, H) {
       )
         .map(
           ([k, v]) =>
-            `<button type="button" role="radio" aria-checked="${f.color === k}" class="sw ${f.color === k ? 'on' : ''}" style="--c:${v};width:22px;height:22px" data-a="tformSet" data-f="color" data-v="${k}" aria-label="${k}">${f.color === k ? ic('check', 12) : ''}</button>`,
+            `<button type="button" role="radio" aria-checked="${f.color === k}" class="sw ${f.color === k ? 'on' : ''}" style="--c:${v};width:22px;height:22px" data-a="tformSet" data-f="color" data-v="${k}" aria-label="${tr(k)}">${f.color === k ? ic('check', 12) : ''}</button>`,
         )
         .join('')}</div></div>
     </div>
-    <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label" style="margin-bottom:6px">${tr('Members')} <span class="faint" style="font-weight:400">· ${tr('{0} selected', [f.members.length])}</span></legend>
+    <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label" style="margin-bottom:6px">${tr('Members')} <span class="faint" style="font-weight:400">· ${trc('members', '{0} selected', [f.members.length])}</span></legend>
       <div class="panel" style="max-height:220px;overflow-y:auto;padding:4px">${people.map(x => `<label class="mi" style="cursor:pointer;min-height:36px"><input type="checkbox" class="check" data-a="tformMember" data-id="${x.id}" ${f.members.includes(x.id) ? 'checked' : ''}>${av(x.id, 'sm', false)}<span class="grow trunc">${esc(x.name)}</span><span class="r">${x.team && x.team !== m.edit ? esc(TM[x.team].name) : ''}</span></label>`).join('')}</div>
       <span class="hint">${tr('Everyone belongs to one primary team. Adding someone here moves them from their current team.')}</span></fieldset>
   </form>

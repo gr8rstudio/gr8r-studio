@@ -1,7 +1,7 @@
 /* =====================================================================
    PAGES
    ===================================================================== */
-import { tr } from '../core/i18n.js';
+import { tr, trn } from '../core/i18n.js';
 import { ago, esc, relDate } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { PR, ST } from '../core/constants.js';
@@ -114,7 +114,7 @@ export function listHtml(groups, key, opt = {}) {
 export function bulkBar(ids) {
   const n = ids.filter(id => S.ui.sel.has(id)).length;
   if (!n) return '';
-  return `<div class="bulkbar${S.ui.fx.bulk ? ' enter' : ''}" role="toolbar" aria-label="${tr('Bulk actions')}"><b style="font-weight:600">${tr('{0} selected', [n])}</b><span class="sep"></span>
+  return `<div class="bulkbar${S.ui.fx.bulk ? ' enter' : ''}" role="toolbar" aria-label="${tr('Bulk actions')}"><b style="font-weight:600">${trn(n, '{n} selected', '{n} selected')}</b><span class="sep"></span>
     <button class="btn btn-sm" data-a="pop" data-pop="bulk-status">${ic('circle-dot', 14)}${tr('Status')}</button>
     <button class="btn btn-sm" data-a="pop" data-pop="bulk-assignee">${ic('user', 14)}${tr('Assignee')}</button>
     <button class="btn btn-sm" data-a="pop" data-pop="bulk-priority">${ic('signal-high', 14)}${tr('Priority')}</button>

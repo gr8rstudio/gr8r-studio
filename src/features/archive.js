@@ -1,5 +1,5 @@
 /* ---------- archive ---------- */
-import { tr, trc } from '../core/i18n.js';
+import { tr, trc, trn } from '../core/i18n.js';
 import { ago, esc } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { PSTAT } from '../core/constants.js';
@@ -33,7 +33,7 @@ export function pageArchive() {
             .join('')}</div>`
         : `<div class="panel">${empty('archive', tr('No archived tasks'), tr('Archive finished or abandoned tasks to keep boards focused. They wait here until you restore them.'), '')}</div>`
       : ps.length
-        ? `<div class="panel" style="overflow:hidden">${ps.map(p => row(pIcon(p, '', 14), esc(p.name), tr('{0} tasks · {1}', [D().tasks.filter(t => t.project === p.id).length, PSTAT[p.status].name]), p.archivedAt ? tr('Archived ') + ago(p.archivedAt) : tr('Archived'), 'restoreProject', 'delProject', p.id)).join('')}</div>`
+        ? `<div class="panel" style="overflow:hidden">${ps.map(p => row(pIcon(p, '', 14), esc(p.name), `${trn(D().tasks.filter(t => t.project === p.id).length, '{n} task', '{n} tasks')} · ${PSTAT[p.status].name}`, p.archivedAt ? tr('Archived ') + ago(p.archivedAt) : tr('Archived'), 'restoreProject', 'delProject', p.id)).join('')}</div>`
         : `<div class="panel">${empty('archive', tr('No archived projects'), tr('Archived projects disappear from the sidebar and project lists but keep every task, file, and comment.'), '')}</div>`;
   return `<div class="page" style="max-width:900px">
     <div class="ph"><div><h1>${trc('page', 'Archive')}</h1><p>${tr('Archived work is hidden everywhere else. Restore it any time, or delete it for good.')}</p></div></div>

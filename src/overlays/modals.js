@@ -76,8 +76,8 @@ export function taskModal(m, H) {
       ${formChip('status', stPill(f.status), tr('Status'))}
       ${formChip('assignee', `${av(f.assignee, 'sm', false)}${esc(mem(f.assignee)?.name || tr('Assignee'))}`, tr('Assignee'))}
       ${formChip('priority', prPill(f.priority), tr('Priority'))}
-      ${formChip('date', `${ic('calendar', 13)}${f.due ? tr('Due ') + fmtDate(f.due) : tr('Due date')}`, 'due')}
-      ${formChip('date', `${ic('calendar-arrow-up', 13)}${f.start ? tr('Starts ') + fmtDate(f.start) : tr('Start date')}`, 'start')}
+      ${formChip('date', `${ic('calendar', 13)}${f.due ? tr('Due ') + fmtDate(f.due) : tr('Due date')}`, tr('due'))}
+      ${formChip('date', `${ic('calendar-arrow-up', 13)}${f.start ? tr('Starts ') + fmtDate(f.start) : tr('Start date')}`, tr('start'))}
       ${formChip('labels', f.labels.length ? f.labels.map(lbl).join('') : `${ic('tag', 13)}${tr('Labels')}`, tr('Labels'))}
       ${formChip('recur', `${ic('repeat', 13)}${tr(f.recur || 'Repeat')}`, tr('Repeat'))}
     </div>
@@ -161,7 +161,7 @@ export function projectModal(m, H) {
       )
         .map(
           ([k, v]) =>
-            `<button type="button" role="radio" aria-checked="${f.color === k}" class="sw ${f.color === k ? 'on' : ''}" style="--c:${v};width:22px;height:22px" data-a="pformSet" data-f="color" data-v="${k}" aria-label="${k}">${f.color === k ? ic('check', 12) : ''}</button>`,
+            `<button type="button" role="radio" aria-checked="${f.color === k}" class="sw ${f.color === k ? 'on' : ''}" style="--c:${v};width:22px;height:22px" data-a="pformSet" data-f="color" data-v="${k}" aria-label="${tr(k)}">${f.color === k ? ic('check', 12) : ''}</button>`,
         )
         .join('')}</div></div>
     </div>

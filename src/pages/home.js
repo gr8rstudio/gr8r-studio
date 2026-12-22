@@ -1,5 +1,5 @@
 /* ---------- HOME ---------- */
-import { tr, trc } from '../core/i18n.js';
+import { tr, trc, trn } from '../core/i18n.js';
 import { DAY, TODAY, diffD, esc, fmtDate, longDay, parse } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { D, S, allTasks, canSee, isOver, pColor, progressOf, proj, visibleProjects } from '../core/store.js';
@@ -42,9 +42,9 @@ export function pageHome() {
       <div class="acts"><button class="btn btn-secondary hide-m" data-a="invite">${ic('user-plus', 14)}${tr('Invite member')}</button><button class="btn btn-secondary hide-m" data-a="newProject">${ic('folder-plus', 14)}${tr('New project')}</button><button class="btn btn-primary" data-a="newTask">${ic('plus', 14)}${tr('New task')}</button></div></div>
     <div class="stats" style="margin-bottom:16px">
       <button class="stat" data-a="go" data-r="projects"><span class="k">${ic('folder-kanban', 14)}${tr('Active projects')}</span><span class="v">${activeP.length}</span><span class="d">${tr('{0} at risk', [activeP.filter(p => p.status === 'risk').length])}</span></button>
-      <button class="stat" data-a="goTasks" data-f="open"><span class="k">${ic('circle-dashed', 14)}${tr('Open tasks')}</span><span class="v">${open.length}</span><span class="d">${tr('{0} assigned to you', [open.filter(t => t.assignee === D().me).length])}</span></button>
+      <button class="stat" data-a="goTasks" data-f="open"><span class="k">${ic('circle-dashed', 14)}${tr('Open tasks')}</span><span class="v">${open.length}</span><span class="d">${trn(open.filter(t => t.assignee === D().me).length, '{n} assigned to you', '{n} assigned to you')}</span></button>
       <button class="stat" data-a="goTasks" data-f="done"><span class="k">${ic('circle-check', 14)}${trc('tasks', 'Completed')}</span><span class="v">${doneWk.length}</span><span class="d up">${tr('this week')}</span></button>
-      <button class="stat" data-a="goTasks" data-f="overdue"><span class="k">${ic('clock-alert', 14)}${tr('Overdue')}</span><span class="v" style="${over.length ? 'color:var(--red)' : ''}">${over.length}</span><span class="d ${over.length ? 'bad' : ''}">${over.length ? tr('need attention') : tr('all on track')}</span></button>
+      <button class="stat" data-a="goTasks" data-f="overdue"><span class="k">${ic('clock-alert', 14)}${tr('Overdue')}</span><span class="v" style="${over.length ? 'color:var(--red)' : ''}">${over.length}</span><span class="d ${over.length ? 'bad' : ''}">${over.length ? trn(over.length, 'need attention', 'need attention') : tr('all on track')}</span></button>
     </div>
     <div class="grid2">
       <div class="stack">

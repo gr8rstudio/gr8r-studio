@@ -1,5 +1,5 @@
 /* ---------- MEMBERS / PROFILE / TEAMS ---------- */
-import { tr } from '../core/i18n.js';
+import { tr, trn } from '../core/i18n.js';
 import { ago, esc, minsAgo } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { ROLES } from '../core/constants.js';
@@ -17,7 +17,7 @@ export function pageMembers() {
   const isAdmin = ['Owner', 'Admin'].includes(me().role);
   const tab = u.membersTab;
   return `<div class="page wide" style="max-width:1200px">
-    <div class="ph"><div><h1>${tr('Members')}</h1><p>${tr('{0} people in {1} · {2} pending', [D().members.length, esc(D().ws.name), D().members.filter(m => m.status === 'invited').length])}</p></div><div class="acts"><button class="btn btn-primary" data-a="invite">${ic('user-plus', 14)}${tr('Invite member')}</button></div></div>
+    <div class="ph"><div><h1>${tr('Members')}</h1><p>${`${trn(D().members.length, '{n} person in {ws}', '{n} people in {ws}', { ws: esc(D().ws.name) })} · ${trn(D().members.filter(m => m.status === 'invited').length, '{n} pending', '{n} pending')}`}</p></div><div class="acts"><button class="btn btn-primary" data-a="invite">${ic('user-plus', 14)}${tr('Invite member')}</button></div></div>
     <div class="tabs" style="margin-bottom:14px">${[
       ['members', tr('Members')],
       ['teams', tr('Teams')],
@@ -27,7 +27,7 @@ export function pageMembers() {
       .join('')}</div>
     ${
       tab === 'teams'
-        ? `<div class="row" style="margin-bottom:12px"><span class="muted" style="font-size:13px">${tr('{0} teams', [teamsList().length])}</span><span class="sp"></span><button class="btn btn-secondary btn-sm" data-a="newTeam">${ic('plus', 13)}${tr('New team')}</button></div>${teamsGrid()}`
+        ? `<div class="row" style="margin-bottom:12px"><span class="muted" style="font-size:13px">${trn(teamsList().length, '{n} team', '{n} teams')}</span><span class="sp"></span><button class="btn btn-secondary btn-sm" data-a="newTeam">${ic('plus', 13)}${tr('New team')}</button></div>${teamsGrid()}`
         : tab === 'roles'
           ? permsTable()
           : `
@@ -84,7 +84,7 @@ export function teamsGrid() {
     .map(t => {
       const ms = D().members.filter(m => m.team === t.id);
       const ps = visibleProjects().filter(p => p.team === t.id);
-      return `<div class="pcard" data-a="go" data-r="team" data-id="${t.id}" role="link" tabindex="0"><div class="row"><span class="picon" style="--c:${t.c}">${ic(t.icon, 15)}</span><b style="font-weight:600;font-size:14px">${t.name}</b></div><div class="desc">${t.desc}</div><div class="foot"><span class="row" style="gap:4px">${ic('users', 12)}${tr('{0} members', [ms.length])}</span><span class="row" style="gap:4px">${ic('folder', 12)}${tr('{0} projects', [ps.length])}</span><span class="sp"></span>${avStack(
+      return `<div class="pcard" data-a="go" data-r="team" data-id="${t.id}" role="link" tabindex="0"><div class="row"><span class="picon" style="--c:${t.c}">${ic(t.icon, 15)}</span><b style="font-weight:600;font-size:14px">${t.name}</b></div><div class="desc">${t.desc}</div><div class="foot"><span class="row" style="gap:4px">${ic('users', 12)}${trn(ms.length, '{n} member', '{n} members')}</span><span class="row" style="gap:4px">${ic('folder', 12)}${trn(ps.length, '{n} project', '{n} projects')}</span><span class="sp"></span>${avStack(
         ms.map(m => m.id),
         4,
       )}</div></div>`;

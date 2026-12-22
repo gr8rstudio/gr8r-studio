@@ -24,8 +24,9 @@ const fill = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ?
 /** Translate a text, filling {name} placeholders. Values are inserted as given, so escape them for HTML first. */
 export const tr = (s, vars) => fill(Object.hasOwn(dict, s) ? dict[s] : s, vars);
 
-/** Pick the singular or plural text for n; {n} is filled in. */
-export const trn = (n, one, many, vars) => tr(n === 1 ? one : many, { n, ...vars });
-
 /** Same as tr(), for a word that needs a different translation in one context (dictionary key "context|text"). */
-export const trc = (ctx, s) => (Object.hasOwn(dict, ctx + '|' + s) ? dict[ctx + '|' + s] : tr(s));
+export const trc = (ctx, s, vars) => (Object.hasOwn(dict, ctx + '|' + s) ? fill(dict[ctx + '|' + s], vars) : tr(s, vars));
+
+/** Pick the singular or plural text for n; {n} is filled in. When English uses one text for both, the
+    singular translation goes under "one|text". */
+export const trn = (n, one, many, vars) => (n === 1 ? trc('one', one, { n, ...vars }) : tr(many, { n, ...vars }));

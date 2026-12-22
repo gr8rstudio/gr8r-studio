@@ -1,5 +1,5 @@
 /* ---------- PROJECTS ---------- */
-import { tr } from '../core/i18n.js';
+import { tr, trn } from '../core/i18n.js';
 import { ago, esc, fmtDate, minsAgo } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { PSTAT } from '../core/constants.js';
@@ -52,7 +52,7 @@ export function pageProjects() {
       .join('')}
     </tbody></table></div>`;
   return `<div class="page wide">
-    <div class="ph"><div><h1>${tr('Projects')}</h1><p>${tr('{0} active · {1} completed', [visibleProjects().filter(p => p.status !== 'complete').length, visibleProjects().filter(p => p.status === 'complete').length])}</p></div><div class="acts"><button class="btn btn-primary" data-a="newProject">${ic('plus', 14)}${tr('New project')}</button></div></div>
+    <div class="ph"><div><h1>${tr('Projects')}</h1><p>${`${trn(visibleProjects().filter(p => p.status !== 'complete').length, '{n} active', '{n} active')} · ${trn(visibleProjects().filter(p => p.status === 'complete').length, '{n} completed', '{n} completed')}`}</p></div><div class="acts"><button class="btn btn-primary" data-a="newProject">${ic('plus', 14)}${tr('New project')}</button></div></div>
     <div class="row" style="margin-bottom:16px;flex-wrap:wrap;gap:8px">
       <div class="inwrap">${ic('search', 13)}<input class="input search-sm" id="proj-q" data-in="projQ" placeholder="${tr('Search projects')}" value="${esc(u.projQ || '')}" aria-label="${tr('Search projects')}"></div>
       <select class="select" style="height:26px;width:auto;font-size:12px" data-in="projStatus" aria-label="${tr('Filter by status')}"><option value="all">${tr('All statuses')}</option>${Object.entries(

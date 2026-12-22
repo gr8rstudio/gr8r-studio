@@ -1,5 +1,5 @@
 /* ---------- MY TASKS ---------- */
-import { tr, trc } from '../core/i18n.js';
+import { tr, trc, trn } from '../core/i18n.js';
 import { TODAY, dOff, diffD, parse } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { D, S, allTasks, isOver } from '../core/store.js';
@@ -41,7 +41,7 @@ export function pageMyTasks() {
   ];
   const mode = S.ui.myView;
   return `<div class="page flush">
-    <div class="ph"><div><h1>${tr('My Tasks')}</h1><p>${tr('{0} due today · {1} overdue · {2} upcoming', [groups[1].tasks.length, groups[0].tasks.length, groups[2].tasks.length])}</p></div>
+    <div class="ph"><div><h1>${tr('My Tasks')}</h1><p>${`${trn(groups[1].tasks.length, '{n} due today', '{n} due today')} · ${trn(groups[0].tasks.length, '{n} overdue', '{n} overdue')} · ${trn(groups[2].tasks.length, '{n} upcoming', '{n} upcoming')}`}</p></div>
       <div class="acts"><div class="seg" role="tablist" aria-label="${tr('View')}">${[
         ['list', tr('List'), 'list'],
         ['calendar', tr('Calendar'), 'calendar'],

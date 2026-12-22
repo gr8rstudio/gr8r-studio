@@ -477,7 +477,7 @@ A.dupTask = el => {
   S.ui.pop = null;
   let n;
   mutate(() => {
-    n = createTask({ ...JSON.parse(JSON.stringify(t)), id: uid('t'), key: undefined, title: t.title + ' (copy)', created: Date.now(), fav: false });
+    n = createTask({ ...JSON.parse(JSON.stringify(t)), id: uid('t'), key: undefined, title: t.title + tr(' (copy)'), created: Date.now(), fav: false });
     n.key = nextKey(proj(n.project));
   });
   toast(tr('Task duplicated'), { action: tr('Open'), onAction: () => A.openTask({ dataset: { id: n.id } }) });
@@ -513,7 +513,7 @@ A.delTask = el => {
   if (S.prefs.confirmDel === false && !el.dataset.demo) return run();
   confirmDlg({
     title: tr('Delete task?'),
-    body: `<b>${esc(t.title)}</b>${t.subtasks.length ? tr(', its {0} subtasks,', [t.subtasks.length]) : ''} ${trn(commentsOf(t.id).length, 'and {n} comment will be permanently deleted.', 'and {n} comments will be permanently deleted.')}`,
+    body: `<b>${esc(t.title)}</b>${t.subtasks.length ? trn(t.subtasks.length, ', its {n} subtask,', ', its {n} subtasks,') : ''} ${trn(commentsOf(t.id).length, 'and {n} comment will be permanently deleted.', 'and {n} comments will be permanently deleted.')}`,
     ok: tr('Delete task'),
     danger: true,
     run,
@@ -974,7 +974,8 @@ A.bulkDelete = () => {
     danger: true,
     run: () => {
       const snap = snapshot();
-      if (mutate(() => deleteTasks(ids))) toast(tr('Deleted {0} tasks', [ids.length]), { action: tr('Undo'), onAction: () => restore(snap) });
+      if (mutate(() => deleteTasks(ids)))
+        toast(trn(ids.length, 'Deleted {n} task', 'Deleted {n} tasks'), { action: tr('Undo'), onAction: () => restore(snap) });
     },
   });
 };
@@ -1155,7 +1156,7 @@ A.colDoneAll = el => {
   }
   const snap = snapshot();
   if (mutate(() => ts.forEach(t => applyPatch(t, { status: 'done' }))))
-    toast(tr('Marked {0} tasks as done', [ts.length]), { action: tr('Undo'), onAction: () => restore(snap) });
+    toast(trn(ts.length, 'Marked {n} task as done', 'Marked {n} tasks as done'), { action: tr('Undo'), onAction: () => restore(snap) });
 };
 A.colArchive = () => {
   const ts = colTasks(S.ui.pop.key, 'done');
@@ -1169,7 +1170,7 @@ A.colArchive = () => {
       }),
     )
   )
-    toast(tr('Archived {0} completed tasks', [ts.length]), { action: tr('Undo'), onAction: () => restore(snap) });
+    toast(trn(ts.length, 'Archived {n} completed task', 'Archived {n} completed tasks'), { action: tr('Undo'), onAction: () => restore(snap) });
 };
 A.colSortPrio = el => {
   const ts = colTasks(S.ui.pop.key, el.dataset.id).sort((a, b) => PR[b.priority].w - PR[a.priority].w);
@@ -1341,7 +1342,7 @@ A.dupProject = el => {
   S.ui.pop = null;
   let n;
   mutate(() => {
-    n = createProject({ ...p, name: p.name + ' copy' }, 'blank');
+    n = createProject({ ...p, name: p.name + tr(' copy') }, 'blank');
     tasksOf(p.id).forEach(t => createTask({ ...JSON.parse(JSON.stringify(t)), id: uid('t'), key: undefined, project: n.id, status: 'todo' }));
   });
   toast(tr('Duplicated {0}', [p.name]), { action: tr('Open'), onAction: () => go('project', { id: n.id }) });
@@ -1489,7 +1490,7 @@ IN.sharePerm = el => {
       p.perms = p.perms || {};
       p.perms[mid] = el.value;
     });
-    toast(`${mem(mid).name}: ${el.value}`, { ms: 1800 });
+    toast(`${mem(mid).name}: ${tr(el.value)}`, { ms: 1800 });
   }
 };
 IN.shareAccess = el => {
@@ -1636,7 +1637,7 @@ A.dupFile = el => {
   S.ui.pop = null;
   mutate(() => {
     const i = D().files.indexOf(f);
-    D().files.splice(i + 1, 0, { ...f, id: uid('f'), name: f.name.replace(/(\.[^.]+)$/, ' copy$1'), at: Date.now(), by: D().me });
+    D().files.splice(i + 1, 0, { ...f, id: uid('f'), name: f.name.replace(/(\.[^.]+)$/, tr(' copy') + '$1'), at: Date.now(), by: D().me });
   });
   toast(tr('File duplicated'));
 };
@@ -2061,7 +2062,7 @@ A.changePlan = el => {
   const price = { Free: 0, Team: 12, Business: 24 }[v];
   confirmDlg({
     title: tr('{0} to {1}?', [v === 'Free' ? tr('Downgrade') : tr('Upgrade'), trc('plan', v)]),
-    body: `${tr('{0} members × ${1}/month =', [D().members.length, price])} <b>${tr('${0}/month', [D().members.length * price])}</b>${tr(', prorated from today and billed to Visa ending 4242.')}`,
+    body: `${trn(D().members.length, '{n} member × ${price}/month =', '{n} members × ${price}/month =', { price: price })} <b>${tr('${0}/month', [D().members.length * price])}</b>${tr(', prorated from today and billed to Visa ending 4242.')}`,
     ok: v === 'Free' ? tr('Downgrade') : tr('Upgrade to {0}', [trc('plan', v)]),
     icon: 'gem',
     run: () => {

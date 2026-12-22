@@ -1,5 +1,5 @@
 /* ---------- BOARD ---------- */
-import { tr } from '../core/i18n.js';
+import { tr, trn } from '../core/i18n.js';
 import { esc } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { PR, STATUSES } from '../core/constants.js';
@@ -22,8 +22,8 @@ export function kcard(t, opt = {}) {
       <button class="m" data-a="pop" data-pop="priority" data-id="${t.id}" data-tip="${PR[t.priority].name}" aria-label="${tr('Priority: {0}', [PR[t.priority].name])}">${prIcon(t.priority, 13)}</button>
       ${t.due ? `<button class="m" data-a="pop" data-pop="date" data-field="due" data-id="${t.id}" aria-label="${tr('Due date')}">${dueHtml(t)}</button>` : ''}
       ${t.recur ? `<span class="m" data-tip="${tr('Repeats {0}', [tr(t.recur).toLowerCase()])}">${ic('repeat', 12)}</span>` : ''}
-      ${cc ? `<span class="m" aria-label="${tr('{0} comments', [cc])}">${ic('message-square', 12)}${cc}</span>` : ''}
-      ${ac ? `<span class="m" aria-label="${tr('{0} attachments', [ac])}">${ic('paperclip', 12)}${ac}</span>` : ''}
+      ${cc ? `<span class="m" aria-label="${trn(cc, '{n} comment', '{n} comments')}">${ic('message-square', 12)}${cc}</span>` : ''}
+      ${ac ? `<span class="m" aria-label="${trn(ac, '{n} attachment', '{n} attachments')}">${ic('paperclip', 12)}${ac}</span>` : ''}
       <button class="m" data-a="pop" data-pop="assignee" data-id="${t.id}" style="margin-left:auto" aria-label="${tr('Assignee')}">${av(t.assignee, 'sm')}</button>
     </div>
     <div class="hacts"><button class="ibtn ibtn-xs" data-a="toggleDone" data-id="${t.id}" data-tip="${t.status === 'done' ? tr('Reopen') : tr('Mark complete')}" aria-label="${t.status === 'done' ? tr('Reopen') : tr('Mark complete')}">${ic(t.status === 'done' ? 'rotate-ccw' : 'check', 13)}</button><button class="ibtn ibtn-xs" data-a="editTask" data-id="${t.id}" data-tip="${tr('Quick edit')}" aria-label="${tr('Quick edit')}">${ic('pencil', 12)}</button><button class="ibtn ibtn-xs" data-a="ctxBtn" data-ctx="task" data-id="${t.id}" aria-label="${tr('More')}">${ic('ellipsis', 13)}</button></div>

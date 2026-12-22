@@ -1,5 +1,5 @@
 /* ---------- NOTIFICATIONS ---------- */
-import { tr } from '../core/i18n.js';
+import { tr, trn } from '../core/i18n.js';
 import { ago, dayBucket, esc } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { D, S, proj, task } from '../core/store.js';
@@ -16,7 +16,7 @@ export function pageNotifications() {
   const buckets = {};
   ns.forEach(n => (buckets[dayBucket(n.at)] ||= []).push(n));
   return `<div class="page" style="max-width:820px">
-    <div class="ph"><div><h1 class="row" style="gap:10px">${tr('Notifications')} ${unread ? `<span class="badge accent">${tr('{0} unread', [unread])}</span>` : ''}</h1><p>${tr('Updates on tasks and projects you follow.')}</p></div>
+    <div class="ph"><div><h1 class="row" style="gap:10px">${tr('Notifications')} ${unread ? `<span class="badge accent">${trn(unread, '{n} unread', '{n} unread')}</span>` : ''}</h1><p>${tr('Updates on tasks and projects you follow.')}</p></div>
       <div class="acts"><div class="seg">${[
         ['all', tr('All')],
         ['unread', tr('Unread')],

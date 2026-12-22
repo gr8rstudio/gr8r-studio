@@ -1,7 +1,7 @@
 /* =====================================================================
    SETTINGS · AUTH · ONBOARDING · DESIGN SYSTEM · SYSTEM STATES
    ===================================================================== */
-import { PT_BR, tr, trc } from '../core/i18n.js';
+import { PT_BR, tr, trc, trn } from '../core/i18n.js';
 import { dOff, esc, fmtDate } from '../core/utils.js';
 import { ic, wsLogo } from '../core/icons.js';
 import { D, S, me } from '../core/store.js';
@@ -130,7 +130,7 @@ export function settingsBody(sec, title) {
         ]
           .map(
             ([k, c]) =>
-              `<button class="sw ${P.accent === k ? 'on' : ''}" style="--c:${c}" role="radio" aria-checked="${P.accent === k}" data-a="setPref" data-k="accent" data-v="${k}" aria-label="${k}" data-tip="${tr(k[0].toUpperCase() + k.slice(1))}">${P.accent === k ? ic('check', 13) : ''}</button>`,
+              `<button class="sw ${P.accent === k ? 'on' : ''}" style="--c:${c}" role="radio" aria-checked="${P.accent === k}" data-a="setPref" data-k="accent" data-v="${k}" aria-label="${tr(k)}" data-tip="${tr(k[0].toUpperCase() + k.slice(1))}">${P.accent === k ? ic('check', 13) : ''}</button>`,
           )
           .join('')}</div>`,
       )}</div>
@@ -222,7 +222,7 @@ export function settingsBody(sec, title) {
       );
     case 'members':
       return (
-        H(tr('{0} people have access to {1}.', [d.members.length, esc(d.ws.name)])) +
+        H(trn(d.members.length, '{n} person has access to {ws}.', '{n} people have access to {ws}.', { ws: esc(d.ws.name) })) +
         `<div class="row" style="margin-bottom:12px"><button class="btn btn-primary" data-a="invite">${ic('user-plus', 14)}${tr('Invite member')}</button><button class="btn btn-secondary" data-a="go" data-r="members">${tr('Open member directory')}</button></div>
       <div class="panel" style="overflow:hidden">${d.members.map(m => `<div class="mini" style="min-height:52px;cursor:default" data-ctx="member" data-id="${m.id}">${av(m.id, 'md', false)}<div class="grow"><div style="font-weight:500">${esc(m.name)}</div><div class="faint" style="font-size:12px">${esc(m.email)}</div></div>${m.status === 'invited' ? `<span class="badge amber">${tr('Invited')}</span>` : ''}${m.role === 'Owner' ? `<span class="pillbtn">${ic('crown', 13)}${tr('Owner')}</span>` : `<button class="pillbtn bordered" data-a="pop" data-pop="role" data-id="${m.id}">${tr(m.role)}${ic('chevron-down', 12)}</button>`}<button class="ibtn ibtn-sm" data-a="ctxBtn" data-ctx="member" data-id="${m.id}" aria-label="${tr('Options')}">${ic('ellipsis', 14)}</button></div>`).join('')}</div>`
       );
@@ -415,7 +415,7 @@ export function settingsBody(sec, title) {
         srow(
           `<span class="row" style="gap:10px"><span class="ftype" style="--c:var(--blue)">${ic('credit-card', 15)}</span>${tr('Visa ending in 4242')}</span>`,
           tr('Expires 08/2028 · Default'),
-          `<button class="btn btn-secondary btn-sm" data-a="toastInfo" data-msg="Card updates open in a secure payment window">${tr('Update')}</button>`,
+          `<button class="btn btn-secondary btn-sm" data-a="toastInfo" data-msg="${tr('Card updates open in a secure payment window')}">${tr('Update')}</button>`,
         ) +
         srow(
           tr('Billing email'),
@@ -425,7 +425,7 @@ export function settingsBody(sec, title) {
         srow(
           tr('Billing address'),
           tr('2150 Mission St, San Francisco, CA 94110'),
-          `<button class="btn btn-secondary btn-sm" data-a="toastInfo" data-msg="Address editing opens in the billing portal">${tr('Edit')}</button>`,
+          `<button class="btn btn-secondary btn-sm" data-a="toastInfo" data-msg="${tr('Address editing opens in the billing portal')}">${tr('Edit')}</button>`,
         ) +
         srow(tr('Tax ID'), tr('Shown on invoices'), `<span class="muted">${tr('US EIN ••-•••4410')}</span>`)
       );

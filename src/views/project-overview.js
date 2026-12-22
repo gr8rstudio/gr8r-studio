@@ -1,5 +1,5 @@
 /* ---------- OVERVIEW ---------- */
-import { tr } from '../core/i18n.js';
+import { tr, trn } from '../core/i18n.js';
 import { TODAY, dayBucket, diffD, esc, fmtDate, parse } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { STATUSES } from '../core/constants.js';
@@ -25,9 +25,9 @@ export function projOverview(p) {
     <div class="grid2">
       <div class="stack">
         <section class="panel"><div class="panel-h"><h2>${tr('About')}</h2><div class="acts"><button class="btn btn-sm btn-ghost" data-a="editProject" data-id="${p.id}">${ic('pencil', 13)}${tr('Edit')}</button></div></div><div class="panel-b" style="font-size:14px;line-height:1.6;color:var(--text)">${esc(p.desc)}</div></section>
-        <section class="panel"><div class="panel-h"><h2>${tr('Progress')}</h2><div class="acts"><span class="faint" style="font-size:12px">${tr('{0} of {1} tasks done', [ts.filter(t => t.status === 'done').length, ts.length])}</span></div></div>
+        <section class="panel"><div class="panel-h"><h2>${tr('Progress')}</h2><div class="acts"><span class="faint" style="font-size:12px">${trn(ts.length, '{done} of {n} task done', '{done} of {n} tasks done', { done: ts.filter(t => t.status === 'done').length })}</span></div></div>
           <div class="panel-b">
-            <div class="row" style="align-items:baseline;gap:10px;margin-bottom:10px"><span style="font-size:30px;font-weight:600;letter-spacing:-.03em" class="num">${pr}%</span><span class="muted">${daysLeft >= 0 ? tr('{0} days until {1}', [daysLeft, fmtDate(p.due)]) : tr('Ended {0}', [fmtDate(p.due)])}</span>${over.length ? `<span class="badge red">${ic('clock-alert', 11)}${tr('{0} overdue', [over.length])}</span>` : ''}</div>
+            <div class="row" style="align-items:baseline;gap:10px;margin-bottom:10px"><span style="font-size:30px;font-weight:600;letter-spacing:-.03em" class="num">${pr}%</span><span class="muted">${daysLeft >= 0 ? trn(daysLeft, '{n} day until {date}', '{n} days until {date}', { date: fmtDate(p.due) }) : tr('Ended {0}', [fmtDate(p.due)])}</span>${over.length ? `<span class="badge red">${ic('clock-alert', 11)}${trn(over.length, '{n} overdue', '{n} overdue')}</span>` : ''}</div>
             <div class="stackbar" style="height:8px;margin-bottom:12px">${cnt.map(c => `<i style="width:${(c.n / Math.max(ts.length, 1)) * 100}%;background:var(--st-${c.s.id})" title="${c.s.name}: ${c.n}"></i>`).join('')}</div>
             <div class="row" style="flex-wrap:wrap;gap:14px;font-size:12.5px">${cnt.map(c => `<button class="row" style="gap:5px" data-a="goFilteredList" data-id="${p.id}" data-st="${c.s.id}">${stIcon(c.s.id, 12)}<span class="muted">${c.s.name}</span><b class="num" style="font-weight:600">${c.n}</b></button>`).join('')}</div>
           </div></section>

@@ -1,5 +1,5 @@
 /* ---------- WORKSPACE OVERVIEW ---------- */
-import { tr } from '../core/i18n.js';
+import { tr, trn } from '../core/i18n.js';
 import { TODAY, diffD, esc, fmtDate, parse, relDate } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { STATUSES } from '../core/constants.js';
@@ -24,10 +24,10 @@ export function pageOverview() {
   return `<div class="page">
     <div class="ph"><div><h1>${tr('Workspace overview')}</h1><p>${tr('Health of every project in {0}.', [esc(D().ws.name)])}</p></div><div class="acts"><button class="btn btn-secondary" data-a="go" data-r="timeline">${ic('chart-gantt', 14)}${tr('Timeline')}</button><button class="btn btn-primary" data-a="newProject">${ic('plus', 14)}${tr('New project')}</button></div></div>
     <div class="stats" style="margin-bottom:16px">
-      <div class="stat"><span class="k">${tr('Projects')}</span><span class="v">${ps.length}</span><span class="d">${tr('{0} completed', [ps.filter(p => p.status === 'complete').length])}</span></div>
-      <div class="stat"><span class="k">${tr('Tasks')}</span><span class="v">${all.length}</span><span class="d">${tr('{0} open', [all.length - done])}</span></div>
+      <div class="stat"><span class="k">${tr('Projects')}</span><span class="v">${ps.length}</span><span class="d">${trn(ps.filter(p => p.status === 'complete').length, '{n} completed', '{n} completed')}</span></div>
+      <div class="stat"><span class="k">${tr('Tasks')}</span><span class="v">${all.length}</span><span class="d">${trn(all.length - done, '{n} open', '{n} open')}</span></div>
       <div class="stat"><span class="k">${tr('Completion rate')}</span><span class="v">${Math.round((done / Math.max(all.length, 1)) * 100)}%</span><span class="d">${tr('across all projects')}</span></div>
-      <div class="stat"><span class="k">${tr('Members')}</span><span class="v">${D().members.length}</span><span class="d">${tr('{0} pending invite', [D().members.filter(m => m.status === 'invited').length])}</span></div>
+      <div class="stat"><span class="k">${tr('Members')}</span><span class="v">${D().members.length}</span><span class="d">${trn(D().members.filter(m => m.status === 'invited').length, '{n} pending invite', '{n} pending invite')}</span></div>
     </div>
     <div class="grid2">
       <section class="panel"><div class="panel-h"><h2>${tr('Portfolio')}</h2></div>
