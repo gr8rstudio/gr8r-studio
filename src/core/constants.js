@@ -1,37 +1,39 @@
-/* ---------- vocab ---------- */
+import { tr } from './i18n.js';
+/* ---------- vocab ----------
+   `name` is shown; `en` is the fixed English name stored in the activity log. */
 export const STATUSES = [
-  { id: 'backlog', name: 'Backlog' },
-  { id: 'todo', name: 'To Do' },
-  { id: 'progress', name: 'In Progress' },
-  { id: 'review', name: 'Review' },
-  { id: 'done', name: 'Done' },
+  { id: 'backlog', name: tr('Backlog'), en: 'Backlog' },
+  { id: 'todo', name: tr('To Do'), en: 'To Do' },
+  { id: 'progress', name: tr('In Progress'), en: 'In Progress' },
+  { id: 'review', name: tr('Review'), en: 'Review' },
+  { id: 'done', name: tr('Done'), en: 'Done' },
 ];
 export const ST = Object.fromEntries(STATUSES.map(s => [s.id, s]));
 export const PRIOS = [
-  { id: 'urgent', name: 'Urgent', w: 4 },
-  { id: 'high', name: 'High', w: 3 },
-  { id: 'medium', name: 'Medium', w: 2 },
-  { id: 'low', name: 'Low', w: 1 },
-  { id: 'none', name: 'No priority', w: 0 },
+  { id: 'urgent', name: tr('Urgent'), en: 'Urgent', w: 4 },
+  { id: 'high', name: tr('High'), en: 'High', w: 3 },
+  { id: 'medium', name: tr('Medium'), en: 'Medium', w: 2 },
+  { id: 'low', name: tr('Low'), en: 'Low', w: 1 },
+  { id: 'none', name: tr('No priority'), en: 'No priority', w: 0 },
 ];
 export const PR = Object.fromEntries(PRIOS.map(p => [p.id, p]));
 export const LABELS = [
-  { id: 'design', name: 'Design', c: 'var(--violet)' },
-  { id: 'frontend', name: 'Frontend', c: 'var(--blue)' },
-  { id: 'backend', name: 'Backend', c: 'var(--teal)' },
-  { id: 'research', name: 'Research', c: 'var(--amber)' },
-  { id: 'content', name: 'Content', c: 'var(--rose)' },
-  { id: 'bug', name: 'Bug', c: 'var(--red)' },
+  { id: 'design', name: tr('Design'), c: 'var(--violet)' },
+  { id: 'frontend', name: tr('Frontend'), c: 'var(--blue)' },
+  { id: 'backend', name: tr('Backend'), c: 'var(--teal)' },
+  { id: 'research', name: tr('Research'), c: 'var(--amber)' },
+  { id: 'content', name: tr('Content'), c: 'var(--rose)' },
+  { id: 'bug', name: tr('Bug'), c: 'var(--red)' },
   { id: 'qa', name: 'QA', c: 'var(--green)' },
-  { id: 'growth', name: 'Growth', c: 'var(--orange)' },
+  { id: 'growth', name: tr('Growth'), c: 'var(--orange)' },
 ];
 export const LB = Object.fromEntries(LABELS.map(l => [l.id, l]));
 export const PSTAT = {
-  planning: { name: 'Planning', c: 'var(--gray)' },
-  active: { name: 'In Progress', c: 'var(--blue)' },
-  risk: { name: 'At Risk', c: 'var(--red)' },
-  hold: { name: 'On Hold', c: 'var(--amber)' },
-  complete: { name: 'Completed', c: 'var(--green)' },
+  planning: { name: tr('Planning'), en: 'Planning', c: 'var(--gray)' },
+  active: { name: tr('In Progress'), en: 'In Progress', c: 'var(--blue)' },
+  risk: { name: tr('At Risk'), en: 'At Risk', c: 'var(--red)' },
+  hold: { name: tr('On Hold'), en: 'On Hold', c: 'var(--amber)' },
+  complete: { name: tr('Completed'), en: 'Completed', c: 'var(--green)' },
 };
 export const PCOLORS = {
   indigo: '#5A67D8',

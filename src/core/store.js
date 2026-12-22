@@ -1,9 +1,9 @@
 /* ---------- store ---------- */
+import { STORE_KEY, tr } from './i18n.js';
 import { TODAY, diffD, iso, parse, uid } from './utils.js';
 import { PCOLORS, TEAMS_SEED } from './constants.js';
 import { seed } from '../data/seed.js';
 
-export const STORE_KEY = 'gr8r.v2';
 export const DEFAULT_PREFS = {
   theme: 'system',
   accent: 'indigo',
@@ -41,7 +41,7 @@ export const S = {
     auth: null,
     authStep: 'login',
     onb: 0,
-    onbData: { use: 'product', team: 'kanban', size: '2-10', ws: '', proj: 'Website Launch', tmpl: 'web', invites: '' },
+    onbData: { use: 'product', team: 'kanban', size: '2-10', ws: '', proj: tr('Website Launch'), tmpl: 'web', invites: '' },
     route: 'home',
     params: {},
     history: [],
@@ -85,13 +85,16 @@ export const S = {
 export let _saveT;
 export function save() {
   clearTimeout(_saveT);
-  _saveT = setTimeout(() => {
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ data: S.data, prefs: S.prefs, views: S.views, collapsed: S.ui.collapsed }));
-    } catch {
-      /* storage full or blocked: keep working in memory */
-    }
-  }, 150);
+  _saveT = setTimeout(saveNow, 150);
+}
+export function saveNow() {
+  clearTimeout(_saveT);
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ data: S.data, prefs: S.prefs, views: S.views, collapsed: S.ui.collapsed }));
+    return true;
+  } catch {
+    return false; /* storage full or blocked: keep working in memory */
+  }
 }
 
 /* ---------- lookups ---------- */
@@ -129,7 +132,7 @@ export function logAct(verb, t, extra = '') {
 }
 
 /* ---------- teams (workspace data, seeded on first use) ---------- */
-export const NO_TEAM = { id: '', name: 'No team', icon: 'users', c: '#8A867E', desc: '' };
+export const NO_TEAM = { id: '', name: tr('No team'), icon: 'users', c: '#8A867E', desc: '' };
 export function teamsList() {
   const d = D();
   if (!d.teams) d.teams = TEAMS_SEED.map(t => ({ ...t }));

@@ -1,6 +1,7 @@
 /* =====================================================================
    SHELL: render loop, router, sidebar, topbar, skeletons, filter engine
    ===================================================================== */
+import { tr, trc } from '../core/i18n.js';
 import { $, $$ } from '../core/utils.js';
 import { D, S, mem, proj, team } from '../core/store.js';
 import { applyPrefs } from '../core/theme.js';
@@ -13,26 +14,26 @@ import { placePop } from '../overlays/popovers.js';
 import { renderAuth } from '../pages/auth.js';
 
 export const ROUTE_NAMES = {
-  home: 'Home',
-  inbox: 'Inbox',
-  mytasks: 'My Tasks',
-  favorites: 'Favorites',
-  notifications: 'Notifications',
-  search: 'Search',
-  overview: 'Overview',
-  projects: 'Projects',
-  tasks: 'Tasks',
-  calendar: 'Calendar',
-  timeline: 'Timeline',
-  members: 'Members',
-  member: 'Member',
-  teams: 'Teams',
-  team: 'Team',
-  activity: 'Activity',
-  settings: 'Settings',
-  system: 'Design system',
-  states: 'System states',
-  archive: 'Archive',
+  home: tr('Home'),
+  inbox: tr('Inbox'),
+  mytasks: tr('My Tasks'),
+  favorites: tr('Favorites'),
+  notifications: tr('Notifications'),
+  search: tr('Search'),
+  overview: tr('Overview'),
+  projects: tr('Projects'),
+  tasks: tr('Tasks'),
+  calendar: tr('Calendar'),
+  timeline: tr('Timeline'),
+  members: tr('Members'),
+  member: tr('Member'),
+  teams: tr('Teams'),
+  team: tr('Team'),
+  activity: tr('Activity'),
+  settings: tr('Settings'),
+  system: tr('Design system'),
+  states: tr('System states'),
+  archive: trc('page', 'Archive'),
 };
 export const ROUTE_ICONS = {
   home: 'house',
@@ -107,9 +108,9 @@ export function tryFocus(key) {
 }
 export function pageTitle() {
   const u = S.ui;
-  if (u.auth) return 'Gr8r Studio';
-  let t = ROUTE_NAMES[u.route] || 'Not found';
-  if (u.route === 'project' && proj(u.params.id)) t = `${(PTABS.find(x => x[0] === u.params.tab) || [0, 'Saved view'])[1]} · ${proj(u.params.id).name}`;
+  if (u.auth) return tr('Gr8r Studio');
+  let t = ROUTE_NAMES[u.route] || tr('Not found');
+  if (u.route === 'project' && proj(u.params.id)) t = `${(PTABS.find(x => x[0] === u.params.tab) || [0, tr('Saved view')])[1]} · ${proj(u.params.id).name}`;
   if (u.route === 'member' && mem(u.params.id)) t = mem(u.params.id).name;
   if (u.route === 'team' && team(u.params.id)) t = team(u.params.id).name;
   return `${t} · ${D().ws.name}`;

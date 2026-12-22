@@ -1,12 +1,13 @@
 /* ---------- small render helpers ---------- */
+import { tr, trc } from '../core/i18n.js';
 import { TODAY, diffD, esc, parse, relDate } from '../core/utils.js';
 import { ic } from '../core/icons.js';
-import { LB, PR, PSTAT, ST } from '../core/constants.js';
+import { LB, PR, PRIOS, PSTAT, ST, STATUSES } from '../core/constants.js';
 import { D, mem, pColor } from '../core/store.js';
 
 export function av(id, cls = '', tip = true) {
   const m = mem(id);
-  if (!m) return `<span class="av empty ${cls}" ${tip ? 'data-tip="Unassigned"' : ''}>${ic('user', 11)}</span>`;
+  if (!m) return `<span class="av empty ${cls}" ${tip ? `data-tip="${tr('Unassigned')}"` : ''}>${ic('user', 11)}</span>`;
   const ini = m.name
     .split(' ')
     .map(x => x[0])
@@ -72,14 +73,14 @@ export function fmtComment(txt) {
   return h;
 }
 export const FT = {
-  fig: { c: '#8662C9', i: 'pen-tool', n: 'Figma' },
+  fig: { c: '#8662C9', i: 'pen-tool', n: tr('Figma') },
   pdf: { c: '#C4473A', i: 'file-text', n: 'PDF' },
-  zip: { c: '#6B7280', i: 'folder-archive', n: 'Archive' },
-  img: { c: '#23918A', i: 'image', n: 'Image' },
-  sheet: { c: '#3D8E5F', i: 'file-spreadsheet', n: 'Spreadsheet' },
-  doc: { c: '#3B82C4', i: 'file-text', n: 'Document' },
-  code: { c: '#C48A1E', i: 'file-code', n: 'Code' },
-  other: { c: '#6B7280', i: 'file', n: 'File' },
+  zip: { c: '#6B7280', i: 'folder-archive', n: trc('file', 'Archive') },
+  img: { c: '#23918A', i: 'image', n: tr('Image') },
+  sheet: { c: '#3D8E5F', i: 'file-spreadsheet', n: tr('Spreadsheet') },
+  doc: { c: '#3B82C4', i: 'file-text', n: tr('Document') },
+  code: { c: '#C48A1E', i: 'file-code', n: tr('Code') },
+  other: { c: '#6B7280', i: 'file', n: tr('File') },
 };
 export function fileType(name) {
   const e = (name.split('.').pop() || '').toLowerCase();
@@ -109,4 +110,18 @@ export function filePrev(f) {
   else art = `<div class="art"><i class="h"></i><i></i><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i></div>`;
   const ext = (f.name.split('.').pop() || '').slice(0, 4);
   return `<div class="fprev">${art}<span class="ext" style="--c:${t.c}">${esc(ext)}</span></div>`;
+}
+
+/* Activity is stored in English and translated when shown. Only the fixed vocabulary is
+   translated: names and titles inside an entry stay as the user wrote them. */
+const VOCAB = Object.fromEntries([...STATUSES, ...PRIOS, ...Object.values(PSTAT)].map(x => [x.en, x.name]));
+const vocab = s => VOCAB[s] || s;
+export const actVerb = a => tr(a.verb);
+export function actExtra(a) {
+  const x = a.extra || '';
+  const from = a.verb === 'moved' && x.match(/^from (.+) to (.+)$/);
+  if (from) return tr('from {0} to {1}', [vocab(from[1]), vocab(from[2])]);
+  const to = x.match(/^(to|into) (.+)$/);
+  if (to) return `${tr(to[1])} ${/^(moved|changed (priority|status) of)/.test(a.verb) ? vocab(to[2]) : to[2]}`;
+  return a.verb === 'added a file to' ? x : tr(x);
 }

@@ -3,6 +3,7 @@
    global listeners or add handlers to the action table when they load), then boot.
    ===================================================================== */
 import './styles/index.css';
+import './core/i18n.js';
 import './core/utils.js';
 import './core/icons.js';
 import './core/constants.js';
@@ -54,12 +55,13 @@ import './features/archive.js';
 import './actions/teams.js';
 import './actions/subtasks.js';
 import './actions/archive.js';
+import { LOCALE } from './core/i18n.js';
 import { S, D } from './core/store.js';
 import { A } from './actions/actions.js';
 import { ROUTE_NAMES, render, go } from './shell/render.js';
 
 (function init() {
-  document.documentElement.lang = 'en';
+  document.documentElement.lang = LOCALE;
   if (!document.getElementById('sr-live')) {
     const l = document.createElement('div');
     l.id = 'sr-live';
@@ -72,6 +74,17 @@ import { ROUTE_NAMES, render, go } from './shell/render.js';
   if (authRoutes.includes(h)) S.ui.auth = h;
   else if (h && ROUTE_NAMES[h]) S.ui.route = h;
   else S.ui.route = S.prefs.home || 'home';
+  // After a language switch reloads the page, return to the setting the user was on.
+  try {
+    const sec = sessionStorage.getItem('gr8r.openSettings');
+    sessionStorage.removeItem('gr8r.openSettings');
+    if (sec && !S.ui.auth) {
+      S.ui.route = 'settings';
+      S.ui.params = { sec };
+    }
+  } catch {
+    /* storage blocked: start on the usual page */
+  }
   render();
 })();
 

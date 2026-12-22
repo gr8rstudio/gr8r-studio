@@ -1,4 +1,5 @@
 /* ---------- filter engine ---------- */
+import { tr } from '../core/i18n.js';
 import { DAY, TODAY, diffD, esc, parse } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { LABELS, PR, PRIOS, STATUSES } from '../core/constants.js';
@@ -6,52 +7,52 @@ import { D, S, canSee, isOver, mem, pColor, proj, visibleProjects } from '../cor
 import { av, prIcon, stIcon } from '../ui/helpers.js';
 
 export const FIELDS = {
-  status: { name: 'Status', icon: 'circle-dot', opts: () => STATUSES.map(s => ({ id: s.id, name: s.name, html: stIcon(s.id) })) },
+  status: { name: tr('Status'), icon: 'circle-dot', opts: () => STATUSES.map(s => ({ id: s.id, name: s.name, html: stIcon(s.id) })) },
   assignee: {
-    name: 'Assignee',
+    name: tr('Assignee'),
     icon: 'user',
     opts: () => [
-      { id: 'none', name: 'Unassigned', html: av(null, 'sm', false) },
-      ...D().members.map(m => ({ id: m.id, name: m.name + (m.id === D().me ? ' (you)' : ''), html: av(m.id, 'sm', false) })),
+      { id: 'none', name: tr('Unassigned'), html: av(null, 'sm', false) },
+      ...D().members.map(m => ({ id: m.id, name: m.name + (m.id === D().me ? ' ' + tr('(you)') : ''), html: av(m.id, 'sm', false) })),
     ],
   },
-  priority: { name: 'Priority', icon: 'signal-high', opts: () => PRIOS.map(p => ({ id: p.id, name: p.name, html: prIcon(p.id) })) },
+  priority: { name: tr('Priority'), icon: 'signal-high', opts: () => PRIOS.map(p => ({ id: p.id, name: p.name, html: prIcon(p.id) })) },
   due: {
-    name: 'Due date',
+    name: tr('Due date'),
     icon: 'calendar',
     opts: () => [
-      { id: 'overdue', name: 'Overdue' },
-      { id: 'today', name: 'Today' },
-      { id: 'week', name: 'Next 7 days' },
-      { id: 'later', name: 'Later' },
-      { id: 'nodate', name: 'No due date' },
+      { id: 'overdue', name: tr('Overdue') },
+      { id: 'today', name: tr('Today') },
+      { id: 'week', name: tr('Next 7 days') },
+      { id: 'later', name: tr('Later') },
+      { id: 'nodate', name: tr('No due date') },
     ],
   },
   project: {
-    name: 'Project',
+    name: tr('Project'),
     icon: 'folder',
     opts: () =>
       visibleProjects()
         .filter(canSee)
         .map(p => ({ id: p.id, name: p.name, html: `<span class="pdot" style="--c:${pColor(p)}"></span>` })),
   },
-  labels: { name: 'Labels', icon: 'tag', opts: () => LABELS.map(l => ({ id: l.id, name: l.name, html: `<span class="pdot" style="--c:${l.c}"></span>` })) },
+  labels: { name: tr('Labels'), icon: 'tag', opts: () => LABELS.map(l => ({ id: l.id, name: l.name, html: `<span class="pdot" style="--c:${l.c}"></span>` })) },
   created: {
-    name: 'Created date',
+    name: tr('Created date'),
     icon: 'calendar-plus',
     opts: () => [
-      { id: '1', name: 'Last 24 hours' },
-      { id: '7', name: 'Last 7 days' },
-      { id: '30', name: 'Last 30 days' },
+      { id: '1', name: tr('Last 24 hours') },
+      { id: '7', name: tr('Last 7 days') },
+      { id: '30', name: tr('Last 30 days') },
     ],
   },
   updated: {
-    name: 'Updated date',
+    name: tr('Updated date'),
     icon: 'history',
     opts: () => [
-      { id: '1', name: 'Last 24 hours' },
-      { id: '7', name: 'Last 7 days' },
-      { id: '30', name: 'Last 30 days' },
+      { id: '1', name: tr('Last 24 hours') },
+      { id: '7', name: tr('Last 7 days') },
+      { id: '30', name: tr('Last 30 days') },
     ],
   },
 };
@@ -118,14 +119,14 @@ export function sortTasks(ts, s) {
   });
 }
 export function groupTasks(ts, g) {
-  if (g === 'none') return [{ key: 'all', name: 'All tasks', html: '', tasks: ts }];
+  if (g === 'none') return [{ key: 'all', name: tr('All tasks'), html: '', tasks: ts }];
   let groups;
   if (g === 'status') groups = STATUSES.map(s => ({ key: s.id, name: s.name, html: stIcon(s.id), set: { status: s.id } }));
   else if (g === 'priority') groups = PRIOS.map(p => ({ key: p.id, name: p.name, html: prIcon(p.id), set: { priority: p.id } }));
   else if (g === 'assignee')
     groups = [
       ...D().members.map(m => ({ key: m.id, name: m.name, html: av(m.id, 'sm', false), set: { assignee: m.id } })),
-      { key: 'none', name: 'Unassigned', html: av(null, 'sm', false), set: { assignee: null } },
+      { key: 'none', name: tr('Unassigned'), html: av(null, 'sm', false), set: { assignee: null } },
     ];
   else if (g === 'project')
     groups = visibleProjects()
@@ -133,11 +134,11 @@ export function groupTasks(ts, g) {
       .map(p => ({ key: p.id, name: p.name, html: `<span class="pdot" style="--c:${pColor(p)}"></span>`, set: { project: p.id } }));
   else if (g === 'due')
     groups = [
-      { key: 'overdue', name: 'Overdue' },
-      { key: 'today', name: 'Today' },
-      { key: 'week', name: 'Next 7 days' },
-      { key: 'later', name: 'Later' },
-      { key: 'nodate', name: 'No due date' },
+      { key: 'overdue', name: tr('Overdue') },
+      { key: 'today', name: tr('Today') },
+      { key: 'week', name: tr('Next 7 days') },
+      { key: 'later', name: tr('Later') },
+      { key: 'nodate', name: tr('No due date') },
     ].map(x => ({ ...x, html: ic('calendar', 14) }));
   groups.forEach(G => {
     G.tasks = ts.filter(t => {
@@ -156,33 +157,33 @@ export function filterChips(key) {
       const F = FIELDS[f.f];
       const opts = F.opts();
       const names = f.v.map(id => opts.find(o => o.id === id)?.name || id);
-      const val = names.length ? (names.length > 2 ? `${names.length} selected` : names.join(', ')) : 'any';
-      return `${i ? '<span>and</span>' : ''}<span class="chip"><button data-a="pop" data-pop="fvals" data-key="${key}" data-i="${i}" style="display:inline-flex;gap:5px;align-items:center">${ic(F.icon, 12)}<b>${F.name}</b> ${f.op === 'not' ? 'is not' : 'is'} <span>${esc(val)}</span></button><button class="ibtn" data-a="rmFilter" data-key="${key}" data-i="${i}" aria-label="Remove filter">${ic('x', 12)}</button></span>`;
+      const val = names.length ? (names.length > 2 ? tr('{0} selected', [names.length]) : names.join(', ')) : tr('any');
+      return `${i ? `<span>${tr('and')}</span>` : ''}<span class="chip"><button data-a="pop" data-pop="fvals" data-key="${key}" data-i="${i}" style="display:inline-flex;gap:5px;align-items:center">${ic(F.icon, 12)}<b>${F.name}</b> ${f.op === 'not' ? tr('is not') : tr('is')} <span>${esc(val)}</span></button><button class="ibtn" data-a="rmFilter" data-key="${key}" data-i="${i}" aria-label="${tr('Remove filter')}">${ic('x', 12)}</button></span>`;
     })
     .join('');
-  return `<div class="chipsbar">${ic('list-filter', 13)}${chips}<button class="btn btn-sm btn-ghost" data-a="pop" data-pop="filter" data-key="${key}">${ic('plus', 12)}Add</button><span class="sp"></span><button class="btn btn-sm btn-ghost" data-a="clearFilters" data-key="${key}">Clear all</button></div>`;
+  return `<div class="chipsbar">${ic('list-filter', 13)}${chips}<button class="btn btn-sm btn-ghost" data-a="pop" data-pop="filter" data-key="${key}">${ic('plus', 12)}${tr('Add')}</button><span class="sp"></span><button class="btn btn-sm btn-ghost" data-a="clearFilters" data-key="${key}">${tr('Clear all')}</button></div>`;
 }
 export function viewToolbar(key, opt = {}) {
   const v = viewOf(key);
   const sortName = {
-    manual: 'Manual',
-    title: 'Title',
-    due: 'Due date',
-    priority: 'Priority',
-    status: 'Status',
-    created: 'Created',
-    updated: 'Updated',
-    assignee: 'Assignee',
-    start: 'Start date',
-    estimate: 'Estimate',
-    project: 'Project',
+    manual: tr('Manual'),
+    title: tr('Title'),
+    due: tr('Due date'),
+    priority: tr('Priority'),
+    status: tr('Status'),
+    created: tr('Created'),
+    updated: tr('Updated'),
+    assignee: tr('Assignee'),
+    start: tr('Start date'),
+    estimate: tr('Estimate'),
+    project: tr('Project'),
   }[v.sort.f];
   return `<div class="toolbar" role="toolbar">
-    <div class="inwrap">${ic('search', 13)}<input class="input search-sm" id="vq-${key}" data-in="viewQ" data-key="${key}" placeholder="Search tasks" value="${esc(v.q)}" aria-label="Search tasks"></div>
-    <button class="btn btn-ghost ${v.filters.length ? 'on' : ''}" data-a="pop" data-pop="filter" data-key="${key}">${ic('list-filter', 14)}Filter${v.filters.length ? ` <span class="badge accent" style="height:16px;padding:0 5px">${v.filters.length}</span>` : ''}</button>
-    <button class="btn btn-ghost" data-a="pop" data-pop="sort" data-key="${key}">${ic('arrow-up-down', 14)}<span class="hide-m">Sort:</span> ${sortName}</button>
-    ${opt.group !== false ? `<button class="btn btn-ghost" data-a="pop" data-pop="group" data-key="${key}">${ic('rows-3', 14)}<span class="hide-m">Group:</span> ${{ status: 'Status', priority: 'Priority', assignee: 'Assignee', project: 'Project', due: 'Due date', none: 'None' }[v.group]}</button>` : ''}
-    ${opt.cols ? `<button class="btn btn-ghost" data-a="pop" data-pop="cols" data-key="${key}">${ic('columns-3', 14)}Columns</button>` : ''}
+    <div class="inwrap">${ic('search', 13)}<input class="input search-sm" id="vq-${key}" data-in="viewQ" data-key="${key}" placeholder="${tr('Search tasks')}" value="${esc(v.q)}" aria-label="${tr('Search tasks')}"></div>
+    <button class="btn btn-ghost ${v.filters.length ? 'on' : ''}" data-a="pop" data-pop="filter" data-key="${key}">${ic('list-filter', 14)}${tr('Filter')}${v.filters.length ? ` <span class="badge accent" style="height:16px;padding:0 5px">${v.filters.length}</span>` : ''}</button>
+    <button class="btn btn-ghost" data-a="pop" data-pop="sort" data-key="${key}">${ic('arrow-up-down', 14)}<span class="hide-m">${tr('Sort:')}</span> ${sortName}</button>
+    ${opt.group !== false ? `<button class="btn btn-ghost" data-a="pop" data-pop="group" data-key="${key}">${ic('rows-3', 14)}<span class="hide-m">${tr('Group:')}</span> ${{ status: tr('Status'), priority: tr('Priority'), assignee: tr('Assignee'), project: tr('Project'), due: tr('Due date'), none: tr('None') }[v.group]}</button>` : ''}
+    ${opt.cols ? `<button class="btn btn-ghost" data-a="pop" data-pop="cols" data-key="${key}">${ic('columns-3', 14)}${tr('Columns')}</button>` : ''}
     ${opt.extra || ''}
     <span class="sp"></span>
     ${opt.right || ''}
