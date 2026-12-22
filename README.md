@@ -38,7 +38,8 @@ src/
     base.css  components.css  shell.css  panels.css  overlays.css  states.css  motion.css  responsive.css
     views/              list, board, table, calendar, timeline, projects & files
     pages/              settings, auth & onboarding
-  core/                 utilities, constants, icons, store (state + lookups), theme
+  core/                 translation helpers, utilities, constants, icons, store (state + lookups), theme
+  i18n/pt-BR.js         Brazilian Portuguese dictionary
   data/seed.js          demo workspace data
   ui/                   shared render helpers, toasts, the select dropdown
   shell/                render loop and router, sidebar/topbar layout, skeletons, view engine
@@ -54,7 +55,7 @@ src/
 
 Dependencies point downward:
 
-1. `core/` and `data/` depend on nothing else in the app.
+1. `core/`, `i18n/` and `data/` depend on nothing else in the app.
 2. `ui/`, `shell/`, `components/`, `pages/`, `views/`, `overlays/` and `features/` render HTML from state.
 3. `actions/` change state and re-render. Each action module registers its handlers on the
    shared action table (`A`) when it loads, so `main.js` imports them after `actions/actions.js`.
@@ -69,6 +70,9 @@ Dependencies point downward:
   list, table and board start on the same line.
 - **Dropdowns:** write a normal `<select class="select">`. `ui/select.js` renders it as the
   design-system menu and keeps the native element as the source of truth.
+- **Translations:** wrap visible text in `tr('Due date')` (`core/i18n.js`). The English text is the key,
+  so English needs no dictionary; add the Portuguese to `i18n/pt-BR.js`. Use `trn` for plurals and `trc`
+  when one word needs different translations. Stored values (roles, repeats, activity) stay in English.
 - **Icons:** call `ic('name')` with any [Lucide](https://lucide.dev) icon name. The
   `virtual:icons` plugin bundles only the icons the source uses.
 
