@@ -1,5 +1,6 @@
 /* ---------- WORKSPACE TASKS ---------- */
 import { ic } from '../core/icons.js';
+import { t, tn } from '../core/i18n.js';
 import { allTasks, canSee, visibleProjects } from '../core/store.js';
 import { applyView, groupTasks, viewOf, viewToolbar } from '../shell/view-engine.js';
 import { listHtml } from '../components/task-list.js';
@@ -18,7 +19,7 @@ export function pageTasks() {
   ]
     .map(
       ([k, n, i]) =>
-        `<button class="${v.mode === k ? 'on' : ''}" data-a="setViewMode" data-key="${key}" data-v="${k}">${ic(i, 13)}<span class="hide-m">${n}</span></button>`,
+        `<button class="${v.mode === k ? 'on' : ''}" data-a="setViewMode" data-key="${key}" data-v="${k}">${ic(i, 13)}<span class="hide-m">${t(n)}</span></button>`,
     )
     .join('')}</div>`;
   let body;
@@ -26,7 +27,7 @@ export function pageTasks() {
   else if (v.mode === 'table') body = tableHtml(ts, key);
   else body = `<div class="list-wrap">${listHtml(groupTasks(ts, v.group), key, { cols: ['status', 'assignee', 'priority', 'due', 'project'] })}</div>`;
   return `<div class="page flush">
-    <div class="ph"><div><h1>Tasks</h1><p>Every task across ${visibleProjects().filter(canSee).length} projects.</p></div><div class="acts"><button class="btn btn-primary" data-a="newTask">${ic('plus', 14)}New task</button></div></div>
+    <div class="ph"><div><h1>${t('Tasks')}</h1><p>${tn(visibleProjects().filter(canSee).length, 'Every task across {n} project.', 'Every task across {n} projects.')}</p></div><div class="acts"><button class="btn btn-primary" data-a="newTask">${ic('plus', 14)}${t('New task')}</button></div></div>
     ${viewToolbar(key, { right, cols: v.mode === 'table', group: v.mode !== 'board' })}
     ${body}
   </div>`;

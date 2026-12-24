@@ -6,6 +6,7 @@ import { S, logAct, save, task } from '../core/store.js';
 import { mutate, toast } from '../ui/toast.js';
 import { render } from '../shell/render.js';
 import { A, BLUR, IN, createTask } from './actions.js';
+import { t } from '../core/i18n.js';
 
 export const subOf = (t, sid) => t && t.subtasks.find(s => s.id === sid);
 A.openSub = el => {
@@ -53,28 +54,28 @@ IN.subNote = el => {
   }
 };
 A.promoteSub = el => {
-  const t = task(el.dataset.id);
-  const s = subOf(t, el.dataset.sid);
+  const tk = task(el.dataset.id);
+  const s = subOf(tk, el.dataset.sid);
   if (!s) return;
   let n;
   if (
     !mutate(() => {
       n = createTask({
         title: s.title,
-        project: t.project,
+        project: tk.project,
         status: s.done ? 'done' : 'todo',
-        assignee: s.assignee || t.assignee,
-        priority: t.priority,
+        assignee: s.assignee || tk.assignee,
+        priority: tk.priority,
         due: s.due || null,
-        labels: [...t.labels],
+        labels: [...tk.labels],
         desc: s.note ? `<p>${esc(s.note)}</p>` : '',
       });
-      t.subtasks = t.subtasks.filter(x => x !== s);
-      logAct('converted a subtask of', t, `into ${n.key}`);
+      tk.subtasks = tk.subtasks.filter(x => x !== s);
+      logAct('converted a subtask of', tk, `into ${n.key}`);
     })
   )
     return;
   S.ui.subOpen = null;
   render();
-  toast(`Converted to ${n.key}`, { action: 'Open', onAction: () => A.openTask({ dataset: { id: n.id } }) });
+  toast(t('Converted to {key}', { key: n.key }), { action: t('Open'), onAction: () => A.openTask({ dataset: { id: n.id } }) });
 };

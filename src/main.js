@@ -59,7 +59,7 @@ import { A } from './actions/actions.js';
 import { ROUTE_NAMES, render, go } from './shell/render.js';
 
 (function init() {
-  document.documentElement.lang = 'en';
+  // document lang follows the language preference (set in applyPrefs on first render).
   if (!document.getElementById('sr-live')) {
     const l = document.createElement('div');
     l.id = 'sr-live';

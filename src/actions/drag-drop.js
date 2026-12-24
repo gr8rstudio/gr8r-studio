@@ -6,6 +6,7 @@ import { mutate, toast } from '../ui/toast.js';
 import { fxSet, render } from '../shell/render.js';
 import { viewOf } from '../shell/view-engine.js';
 import { applyPatch, handleFiles, updateTask } from './actions.js';
+import { t } from '../core/i18n.js';
 
 export let DRAG = null;
 export function clearDropMarks() {
@@ -134,9 +135,9 @@ document.addEventListener('drop', e => {
   DRAG = null;
   clearDropMarks();
   if (d.type === 'card' && d.col) {
-    const t = task(d.id);
+    const tk = task(d.id);
     const colTs = D()
-      .tasks.filter(x => x.status === d.col && x.id !== t.id && !x.archived)
+      .tasks.filter(x => x.status === d.col && x.id !== tk.id && !x.archived)
       .sort((a, b) => a.order - b.order);
     let order;
     if (d.before) {
@@ -144,21 +145,21 @@ document.addEventListener('drop', e => {
       const prev = colTs[i - 1];
       const nx = colTs[i];
       order = prev ? (prev.order + nx.order) / 2 : nx.order - 1;
-    } else order = colTs.length ? colTs[colTs.length - 1].order + 1 : t.order;
-    const moved = t.status !== d.col;
-    fxSet({ moved: t.id });
+    } else order = colTs.length ? colTs[colTs.length - 1].order + 1 : tk.order;
+    const moved = tk.status !== d.col;
+    fxSet({ moved: tk.id });
     mutate(() => {
-      t.order = order;
-      if (moved) applyPatch(t, { status: d.col });
+      tk.order = order;
+      if (moved) applyPatch(tk, { status: d.col });
     });
-    if (moved) toast(`Moved “${t.title}” to ${ST[d.col].name}`, { ms: 2200 });
+    if (moved) toast(t('Moved “{title}” to {status}', { title: tk.title, status: t(ST[d.col].name) }), { ms: 2200 });
   } else if (d.type === 'row' && d.target) {
-    const t = task(d.id),
+    const tk = task(d.id),
       tg = task(d.target);
     const key = d.lkey;
     const v = key ? viewOf(key) : null;
     const all = D()
-      .tasks.filter(x => !x.archived && x.id !== t.id)
+      .tasks.filter(x => !x.archived && x.id !== tk.id)
       .sort((a, b) => a.order - b.order);
     const i = all.findIndex(x => x.id === tg.id);
     const nb = d.pos === 'before' ? all[i - 1] : all[i + 1];
@@ -173,21 +174,21 @@ document.addEventListener('drop', e => {
     }
     let switched = false;
     mutate(() => {
-      t.order = order;
-      applyPatch(t, patch);
+      tk.order = order;
+      applyPatch(tk, patch);
       if (v && v.sort.f !== 'manual') {
         v.sort = { f: 'manual', dir: 1 };
         switched = true;
       }
     });
-    if (switched) toast('Sorted manually to keep your order', { kind: 'info', ms: 2200 });
+    if (switched) toast(t('Sorted manually to keep your order'), { kind: 'info', ms: 2200 });
   } else if (d.type === 'cal' && d.day) {
-    const t = task(d.id);
-    if (t.due === d.day) return;
-    const len = t.start && t.due ? diffD(parse(t.due), parse(t.start)) : null;
-    fxSet({ moved: t.id });
-    updateTask(t.id, { due: d.day, ...(len != null ? { start: iso(addD(parse(d.day), -len)) } : {}) });
-    toast(`Rescheduled “${t.title}” to ${fmtDate(d.day)}`, { ms: 2200 });
+    const tk = task(d.id);
+    if (tk.due === d.day) return;
+    const len = tk.start && tk.due ? diffD(parse(tk.due), parse(tk.start)) : null;
+    fxSet({ moved: tk.id });
+    updateTask(tk.id, { due: d.day, ...(len != null ? { start: iso(addD(parse(d.day), -len)) } : {}) });
+    toast(t('Rescheduled “{title}” to {date}', { title: tk.title, date: fmtDate(d.day) }), { ms: 2200 });
   } else if (d.type === 'proj' && d.before && d.before !== d.id) {
     const o = D().projOrder.filter(x => x !== d.id);
     o.splice(o.indexOf(d.before), 0, d.id);
@@ -256,13 +257,22 @@ document.addEventListener('pointerdown', e => {
       S.ui.suppressClick = false;
     }, 60);
     const days = Math.round((ev.clientX - x0) / dw);
-    const t = task(b.dataset.bar);
+    const tk = task(b.dataset.bar);
     if (!days) {
       render();
       return;
     }
-    updateTask(t.id, { due: iso(addD(parse(t.due), days)), start: t.start ? iso(addD(parse(t.start), days)) : null });
-    toast(`Moved “${t.title}” ${Math.abs(days)} day${Math.abs(days) > 1 ? 's' : ''} ${days > 0 ? 'later' : 'earlier'}`, { ms: 2200 });
+    updateTask(tk.id, { due: iso(addD(parse(tk.due), days)), start: tk.start ? iso(addD(parse(tk.start), days)) : null });
+    toast(
+      days > 0
+        ? Math.abs(days) > 1
+          ? t('Moved “{title}” {n} days later', { title: tk.title, n: Math.abs(days) })
+          : t('Moved “{title}” {n} day later', { title: tk.title, n: Math.abs(days) })
+        : Math.abs(days) > 1
+          ? t('Moved “{title}” {n} days earlier', { title: tk.title, n: Math.abs(days) })
+          : t('Moved “{title}” {n} day earlier', { title: tk.title, n: Math.abs(days) }),
+      { ms: 2200 },
+    );
   };
   addEventListener('pointermove', mv);
   addEventListener('pointerup', up);
