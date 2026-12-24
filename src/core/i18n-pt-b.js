@@ -197,6 +197,7 @@ export default {
   '{n} due today · {m} overdue · {k} upcoming': '{n} com prazo hoje · {m} em atraso · {k} próximas',
   View: 'Visualização',
   // workspace tasks
+  'Every task across {n} project.': 'Todas as tarefas em {n} projeto.',
   'Every task across {n} projects.': 'Todas as tarefas em {n} projetos.',
   // favorites
   "Projects and tasks you've starred for quick access.": 'Projetos e tarefas que você favoritou para acesso rápido.',

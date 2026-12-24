@@ -123,6 +123,8 @@ export function taskProg(t) {
 }
 
 /* ---------- activity + notification helpers ---------- */
+/* Callers pass the verb/extra in English; actHtml translates them when
+   shown (components/task-list.js), so entries follow the current language. */
 export function logAct(verb, t, extra = '') {
   D().activity.unshift({ id: uid('a'), by: D().me, verb, task: t?.id || null, project: t?.project || null, at: Date.now(), extra });
   if (t) t.updated = Date.now();

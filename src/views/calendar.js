@@ -1,5 +1,5 @@
 /* ---------- CALENDAR ---------- */
-import { MONL, TODAY, WD, addD, diffD, esc, fmtDate, iso, parse, sod } from '../core/utils.js';
+import { TODAY, WD, addD, diffD, esc, fmtDate, iso, monthYear, parse, sod } from '../core/utils.js';
 import { ic } from '../core/icons.js';
 import { D, S, allTasks, pColor, proj } from '../core/store.js';
 import { av, prIcon, stIcon } from '../ui/helpers.js';
@@ -30,7 +30,7 @@ export function calendarHtml(ts, opt = {}) {
   };
   let label, body;
   if (mode === 'month') {
-    label = `${MONL[cur.getMonth()]} ${cur.getFullYear()}`;
+    label = monthYear(cur);
     const first = new Date(cur.getFullYear(), cur.getMonth(), 1);
     const start = startOfWeek(first);
     const cells = Array.from({ length: 42 }, (_, i) => addD(start, i));

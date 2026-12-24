@@ -57,7 +57,7 @@ export function createTask(f) {
   t.key = f.key || nextKey(p);
   D().tasks.push(t);
   fxSet({ added: t.id });
-  logAct(tr('created'), t);
+  logAct('created', t);
   return t;
 }
 export const RECUR_DAYS = { Daily: 1, Weekly: 7, 'Every 2 weeks': 14, Monthly: 30 };
@@ -72,9 +72,9 @@ export function applyPatch(t, patch) {
       if (nv === 'done') {
         t.completedAt = Date.now();
         t.prevStatus = old;
-        logAct(tr('completed'), t);
+        logAct('completed', t);
         fxSet({ done: t.id });
-      } else logAct(tr('moved'), t, tr('from {a} to {b}', { a: tr(ST[old].name), b: tr(ST[nv].name) }));
+      } else logAct('moved', t, `from ${ST[old].name} to ${ST[nv].name}`);
       if (nv === 'done' && t.recur && t.due) {
         const nd = iso(addD(parse(t.due), RECUR_DAYS[t.recur] || 7));
         const n = createTask({
@@ -91,19 +91,19 @@ export function applyPatch(t, patch) {
         delete n.prevStatus;
         msgs.push(tr('Next “{title}” scheduled for {date}', { title: t.title, date: fmtDate(nd) }));
       }
-    } else if (k === 'assignee') logAct(tr('assigned'), t, nv ? tr('to {x}', { x: mem(nv)?.name }) : tr('(unassigned)'));
-    else if (k === 'priority') logAct(tr('changed priority of'), t, tr('to {x}', { x: tr(PR[nv].name) }));
-    else if (k === 'due') logAct(tr('changed due date of'), t, nv ? tr('to {x}', { x: fmtDate(nv) }) : tr('(cleared)'));
-    else if (k === 'start') logAct(tr('changed start date of'), t, nv ? tr('to {x}', { x: fmtDate(nv) }) : tr('(cleared)'));
+    } else if (k === 'assignee') logAct('assigned', t, nv ? `to ${mem(nv)?.name}` : '(unassigned)');
+    else if (k === 'priority') logAct('changed priority of', t, `to ${PR[nv].name}`);
+    else if (k === 'due') logAct('changed due date of', t, nv ? `to ${fmtDate(nv)}` : '(cleared)');
+    else if (k === 'start') logAct('changed start date of', t, nv ? `to ${fmtDate(nv)}` : '(cleared)');
     else if (k === 'project') {
       const p = proj(nv);
       t.key = nextKey(p);
-      logAct(tr('moved'), t, tr('to {x}', { x: p.name }));
-    } else if (k === 'labels') logAct(tr('updated labels on'), t);
-    else if (k === 'title') logAct(tr('renamed'), t, tr('to “{x}”', { x: nv }));
-    else if (k === 'recur') logAct(tr('set repeat on'), t, nv ? tr(nv.toLowerCase()) : tr('off'));
-    else if (k === 'estimate') logAct(tr('estimated'), t, nv || tr('none'));
-    else if (k === 'deps') logAct(tr('updated dependencies of'), t);
+      logAct('moved', t, `to ${p.name}`);
+    } else if (k === 'labels') logAct('updated labels on', t);
+    else if (k === 'title') logAct('renamed', t, `to “${nv}”`);
+    else if (k === 'recur') logAct('set repeat on', t, nv ? nv.toLowerCase() : 'off');
+    else if (k === 'estimate') logAct('estimated', t, nv || 'none');
+    else if (k === 'deps') logAct('updated dependencies of', t);
     t.updated = Date.now();
   }
   return msgs;
@@ -285,9 +285,9 @@ A.popPick = el => {
     mutate(() => {
       sb[k] = v;
       logAct(
-        k === 'assignee' ? tr('assigned a subtask on') : tr('set a subtask due date on'),
+        k === 'assignee' ? 'assigned a subtask on' : 'set a subtask due date on',
         t,
-        k === 'assignee' ? (v ? tr('to {x}', { x: mem(v).name }) : tr('(unassigned)')) : v ? fmtDate(v) : tr('(cleared)'),
+        k === 'assignee' ? (v ? `to ${mem(v).name}` : '(unassigned)') : v ? fmtDate(v) : '(cleared)',
       );
     });
     return;
@@ -299,11 +299,11 @@ A.popPick = el => {
       D().activity.unshift({
         id: uid('a'),
         by: D().me,
-        verb: tr('changed status of project'),
+        verb: 'changed status of project',
         task: null,
         project: pr.id,
         at: Date.now(),
-        extra: tr('to {x}', { x: tr(PSTAT[v].name) }),
+        extra: `to ${PSTAT[v].name}`,
       });
     });
     S.ui.pop = null;
@@ -490,7 +490,7 @@ A.archiveTask = el => {
   mutate(() => {
     t.archived = true;
     t.archivedAt = Date.now();
-    logAct(tr('archived'), t);
+    logAct('archived', t);
   });
   toast(tr('Archived “{title}”', { title: t.title }), { action: tr('Undo'), onAction: () => restore(snap) });
 };
@@ -776,7 +776,7 @@ A.toggleSub = el => {
   if (!s.done) fxSet({ done: s.id });
   mutate(() => {
     s.done = !s.done;
-    logAct(s.done ? tr('completed subtask on') : tr('reopened subtask on'), t, `“${s.title}”`);
+    logAct(s.done ? 'completed subtask on' : 'reopened subtask on', t, `“${s.title}”`);
   });
 };
 A.rmSub = el => {
@@ -793,7 +793,7 @@ KEY.addSub = el => {
   fxSet({ added: nid });
   mutate(() => {
     t.subtasks.push({ id: nid, title: v, done: false });
-    logAct(tr('added subtask to'), t, `“${v}”`);
+    logAct('added subtask to', t, `“${v}”`);
   });
   setTimeout(() => $('#d-sub')?.focus(), 0);
 };
@@ -808,7 +808,7 @@ A.rmAttach = el => {
   const f = t.attachments.find(a => a.id === el.dataset.aid);
   mutate(() => {
     t.attachments = t.attachments.filter(a => a.id !== el.dataset.aid);
-    logAct(tr('removed a file from'), t);
+    logAct('removed a file from', t);
   });
   toast(tr('Removed {name}', { name: f.name }));
 };
@@ -846,7 +846,7 @@ export function handleFiles(files, ctx) {
         if (up.task) {
           const t = task(up.task);
           t.attachments.push(rec);
-          logAct(tr('added a file to'), t, up.name);
+          logAct('added a file to', t, up.name);
         }
         save();
         render();
@@ -908,7 +908,7 @@ A.postComment = el => {
   if (
     mutate(() => {
       D().comments.push({ id: uid('c'), task: id, by: D().me, at: Date.now(), text: txt, re: {} });
-      logAct(tr('commented on'), t);
+      logAct('commented on', t);
       S.ui.drafts[id] = '';
       S.ui.mention = null;
       S.ui.drawerTab = 'comments';
@@ -1311,7 +1311,7 @@ export function createProject(f, tmplId) {
   };
   D().projects.push(p);
   D().projOrder.unshift(p.id);
-  D().activity.unshift({ id: uid('a'), by: D().me, verb: tr('created project'), task: null, project: p.id, at: Date.now(), extra: '' });
+  D().activity.unshift({ id: uid('a'), by: D().me, verb: 'created project', task: null, project: p.id, at: Date.now(), extra: '' });
   const tm = TEMPLATES.find(t => t.id === tmplId);
   (tm?.tasks || []).forEach((title, i) =>
     createTask({
@@ -1854,7 +1854,7 @@ A.resetDemo = () => {
     run: () => {
       S.data = seed();
       S.views = {};
-      S.prefs = { ...DEFAULT_PREFS, theme: S.prefs.theme };
+      S.prefs = { ...DEFAULT_PREFS, theme: S.prefs.theme, lang: S.prefs.lang };
       S.ui.drawer = null;
       save();
       go('home');

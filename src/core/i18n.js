@@ -37,3 +37,8 @@ export function t(en, params, pt) {
   if (params) for (const k of Object.keys(params)) s = s.split('{' + k + '}').join(params[k]);
   return s;
 }
+
+/* Singular/plural pair for n (e.g. tn(n, '{n} task', '{n} tasks', { n })). */
+export function tn(n, one, many, params) {
+  return t(n === 1 ? one : many, { n, ...params });
+}

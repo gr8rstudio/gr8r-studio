@@ -204,6 +204,14 @@ export default {
   'the owner': 'o proprietário',
   'to “{x}”': 'para “{x}”',
   'to {x}': 'para {x}',
+  to: 'para',
+  into: 'em',
+  // seed notification texts (shown through t() in pages/inbox.js)
+  'mentioned you in': 'mencionou você em',
+  'assigned you': 'atribuiu a você',
+  'moved to Review': 'moveu para Revisão',
+  'is due today': 'vence hoje',
+  'Product Launch is at risk': 'Product Launch está em risco',
   'updated dependencies of': 'atualizou as dependências de',
   'updated labels on': 'atualizou os rótulos em',
   // constants display names (ST / PR / PSTAT / ROLES / PERMS / recur / theme)

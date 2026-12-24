@@ -43,9 +43,9 @@ export function notifText(n) {
   const tk = n.task ? task(n.task) : null;
   const p = n.project ? proj(n.project) : tk ? proj(tk.project) : null;
   const who = n.by ? `<b style="font-weight:600">${esc(mem(n.by)?.name)}</b>` : '';
-  if (!n.by && p && !tk) return `<b style="font-weight:600">${esc(n.text)}</b>`;
-  if (!n.by && tk) return `<b style="font-weight:600">${esc(tk.title)}</b> <span class="muted">${esc(n.text)}</span>`;
-  return `${who} <span class="muted">${esc(n.text)}</span> ${tk ? `<b style="font-weight:500">${esc(tk.title)}</b>` : ''}`;
+  if (!n.by && p && !tk) return `<b style="font-weight:600">${esc(t(n.text))}</b>`;
+  if (!n.by && tk) return `<b style="font-weight:600">${esc(tk.title)}</b> <span class="muted">${esc(t(n.text))}</span>`;
+  return `${who} <span class="muted">${esc(t(n.text))}</span> ${tk ? `<b style="font-weight:500">${esc(tk.title)}</b>` : ''}`;
 }
 export function notifIcon(n) {
   if (n.by) return av(n.by, 'md', false);
@@ -71,7 +71,7 @@ export function inboxPreview(n) {
   const tk = n.task ? task(n.task) : null;
   const p = n.project ? proj(n.project) : tk ? proj(tk.project) : null;
   if (!tk)
-    return `<div style="padding:24px 28px"><button class="btn btn-sm btn-ghost" data-a="set" data-k="inboxSel" data-v="" style="margin:-4px 0 12px -8px">${ic('arrow-left', 14)}${t('Back')}</button><div class="alert danger">${ic('triangle-alert', 16)}<div><b>${esc(n.text)}</b><div class="muted" style="margin-top:2px">${esc(n.snippet)}</div></div></div><div style="margin-top:14px"><button class="btn btn-secondary" data-a="go" data-r="project" data-id="${p.id}" data-tab="overview">${t('Open project')}</button></div></div>`;
+    return `<div style="padding:24px 28px"><button class="btn btn-sm btn-ghost" data-a="set" data-k="inboxSel" data-v="" style="margin:-4px 0 12px -8px">${ic('arrow-left', 14)}${t('Back')}</button><div class="alert danger">${ic('triangle-alert', 16)}<div><b>${esc(t(n.text))}</b><div class="muted" style="margin-top:2px">${esc(n.snippet)}</div></div></div><div style="margin-top:14px"><button class="btn btn-secondary" data-a="go" data-r="project" data-id="${p.id}" data-tab="overview">${t('Open project')}</button></div></div>`;
   const cs = commentsOf(tk.id).slice(-4);
   return `<div class="row" style="height:46px;padding:0 16px;border-bottom:1px solid var(--border);gap:8px;flex-shrink:0">
       <button class="ibtn ibtn-sm" data-a="set" data-k="inboxSel" data-v="" aria-label="${t('Back')}">${ic('arrow-left', 15)}</button>

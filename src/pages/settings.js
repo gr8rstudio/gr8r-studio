@@ -173,7 +173,14 @@ export function settingsBody(sec, title) {
           t('Used for due dates and reminders.'),
           sel(
             'tz',
-            ['(GMT-08:00) Pacific Time', '(GMT-05:00) Eastern Time', '(GMT+00:00) London', '(GMT+01:00) Berlin', '(GMT+08:00) Singapore'].map(v => [v, t(v)]),
+            [
+              '(GMT-08:00) Pacific Time',
+              '(GMT-05:00) Eastern Time',
+              '(GMT-03:00) Brasília',
+              '(GMT+00:00) London',
+              '(GMT+01:00) Berlin',
+              '(GMT+08:00) Singapore',
+            ].map(v => [v, t(v)]),
             P.tz,
           ),
         ) +

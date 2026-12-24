@@ -57,6 +57,14 @@ export function setDateNames(pt) {
   WD = pt ? PT_WD : EN_WD;
   WDL = pt ? PT_WDL : EN_WDL;
 }
+/* Date phrases whose word order depends on the language: pt puts the day
+   first ("15 jan", "22 de dezembro", "janeiro de 2027"). */
+export const shortDay = d => (isPt() ? `${d.getDate()} ${MON[d.getMonth()]}` : `${MON[d.getMonth()]} ${d.getDate()}`);
+export const longDay = d => {
+  const mon = MONL[d.getMonth()];
+  return isPt() ? `${WDL[d.getDay()]}, ${d.getDate()} de ${mon[0].toLowerCase() + mon.slice(1)}` : `${WDL[d.getDay()]}, ${mon} ${d.getDate()}`;
+};
+export const monthYear = d => (isPt() ? `${MONL[d.getMonth()]} de ${d.getFullYear()}` : `${MONL[d.getMonth()]} ${d.getFullYear()}`);
 /* Set from preferences on every render (core/theme.js), so utils never depends on the store. */
 export let dateFormat = 'MMM d';
 export function setDateFormat(f) {
@@ -69,6 +77,7 @@ export function fmtDate(s, long) {
   if (fmt === 'd/M') return `${d.getDate()}/${d.getMonth() + 1}${long ? '/' + d.getFullYear() : ''}`;
   if (fmt === 'M/d') return `${d.getMonth() + 1}/${d.getDate()}${long ? '/' + d.getFullYear() : ''}`;
   if (fmt === 'yyyy-MM-dd') return iso(d);
+  if (isPt()) return `${shortDay(d)}${long || d.getFullYear() !== TODAY.getFullYear() ? ' ' + d.getFullYear() : ''}`;
   return `${MON[d.getMonth()]} ${d.getDate()}${long || d.getFullYear() !== TODAY.getFullYear() ? ', ' + d.getFullYear() : ''}`;
 }
 export function relDate(s) {

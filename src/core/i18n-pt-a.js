@@ -69,6 +69,7 @@ export default {
   'No archived projects': 'Nenhum projeto arquivado',
   'Archived projects disappear from the sidebar and project lists but keep every task, file, and comment.':
     'Projetos arquivados desaparecem da barra lateral e das listas de projetos, mas mantêm todas as tarefas, arquivos e comentários.',
+  '{n} task · {status}': '{n} tarefa · {status}',
   '{n} tasks · {status}': '{n} tarefas · {status}',
   'Archived work is hidden everywhere else. Restore it any time, or delete it for good.':
     'O trabalho arquivado fica oculto em outros lugares. Restaure quando quiser ou exclua de vez.',

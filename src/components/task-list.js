@@ -122,7 +122,23 @@ export function bulkBar(ids) {
     <button class="btn btn-sm" data-a="clearSel" aria-label="${tr('Clear selection')}">${ic('x', 14)}</button></div>`;
 }
 
-/* ---------- activity rendering ---------- */
+/* ---------- activity rendering ----------
+   Verbs/extras are stored in English (see logAct call sites) and translated
+   here, so existing entries follow the current language. Entries stored
+   before this change may already be in Portuguese; t() then falls back to
+   the stored text. */
+export const actVerb = a => tr(a.verb);
+export function actExtra(a) {
+  const x = a.extra || '';
+  const from = a.verb === 'moved' && x.match(/^from (.+) to (.+)$/);
+  if (from) return tr('from {a} to {b}', { a: tr(from[1]), b: tr(from[2]) });
+  const to = x.match(/^(to|into) (.+)$/);
+  if (to) {
+    const vocab = /^(moved|changed (priority|status) of)/.test(a.verb) || a.verb === 'set repeat on';
+    return `${tr(to[1])} ${vocab ? tr(to[2]) : to[2]}`;
+  }
+  return a.verb === 'added a file to' ? x : tr(x);
+}
 export function actHtml(a, opt = {}) {
   const m = mem(a.by);
   const t = a.task ? task(a.task) : null;
@@ -132,7 +148,7 @@ export function actHtml(a, opt = {}) {
     : p
       ? `<span class="obj" data-a="go" data-r="project" data-id="${p.id}">${esc(p.name)}</span>`
       : '';
-  return `<div class="fitem">${av(a.by, 'sm')}<div class="grow"><b>${esc(m?.id === D().me ? tr('You') : m?.name || tr('Someone'))}</b> <span class="muted">${esc(a.verb)}</span> ${obj} ${a.extra ? `<span class="muted">${esc(a.extra)}</span>` : ''}${opt.proj && p && t ? ` <span class="faint">${tr('in {name}', { name: esc(p.name) })}</span>` : ''}</div><time>${ago(a.at)}</time></div>`;
+  return `<div class="fitem">${av(a.by, 'sm')}<div class="grow"><b>${esc(m?.id === D().me ? tr('You') : m?.name || tr('Someone'))}</b> <span class="muted">${esc(actVerb(a))}</span> ${obj} ${a.extra ? `<span class="muted">${esc(actExtra(a))}</span>` : ''}${opt.proj && p && t ? ` <span class="faint">${tr('in {name}', { name: esc(p.name) })}</span>` : ''}</div><time>${ago(a.at)}</time></div>`;
 }
 export function miniRow(t, opt = {}) {
   const p = proj(t.project);
